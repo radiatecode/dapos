@@ -16,11 +16,12 @@ return new class extends Migration
             $table->foreignId('tenant_id')->constrained('tenants')->restrictOnDelete();
             $table->string('feature');
             $table->unsignedInteger('usage')->default(0);
-            $table->timestamp('period_start');
-            $table->timestamp('period_end');
+            $table->timestamp('period_start')->nullable();
+            $table->timestamp('period_end')->nullable();
             $table->timestamp('updated_at')->nullable();
 
-            $table->unique(['tenant_id', 'feature', 'period_start']);
+            $table->unique(['tenant_id', 'feature']);
+            // $table->unique(['tenant_id', 'feature', 'period_start']); // if monthly basis consume
             $table->index(['tenant_id', 'feature']);
         });
     }

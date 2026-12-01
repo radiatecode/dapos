@@ -20,7 +20,7 @@ class UsageService
     public function increment(Subscription $subscription, string $feature, int $amount = 1): TenantUsage
     {
         return $this->transact(function () use ($subscription, $feature, $amount): TenantUsage {
-            $row = $this->lockOrCreate($subscription, $feature);
+            $row = $this->lockOrCreate($subscription->tenant_id, $feature);
             $row->usage += $amount;
             $row->save();
 
@@ -31,7 +31,7 @@ class UsageService
     public function decrement(Subscription $subscription, string $feature, int $amount = 1): TenantUsage
     {
         return $this->transact(function () use ($subscription, $feature, $amount): TenantUsage {
-            $row = $this->lockOrCreate($subscription, $feature);
+            $row = $this->lockOrCreate($subscription->tenant_id, $feature);
             $row->usage = max(0, $row->usage - $amount);
             $row->save();
 
@@ -61,43 +61,59 @@ class UsageService
         return [$start, $end];
     }
 
-    private function lockOrCreate(Subscription $subscription, string $feature): TenantUsage
+    private function lockOrCreate(int $tenantId, string $feature): TenantUsage
     {
-        [$periodStart, $periodEnd] = $this->period($subscription);
-
-        $row = TenantUsage::query()
-            ->where('tenant_id', $subscription->tenant_id)
-            ->where('feature', $feature)
-            ->where('period_start', $periodStart)
-            ->lockForUpdate()
-            ->first();
-
-        if ($row instanceof TenantUsage) {
-            $row->period_end = $periodEnd;
-
-            return $row;
-        }
-
         try {
             return TenantUsage::query()->create([
-                'tenant_id' => $subscription->tenant_id,
+                'tenant_id' => $tenantId,
                 'feature' => $feature,
                 'usage' => 0,
-                'period_start' => $periodStart,
-                'period_end' => $periodEnd,
             ]);
         } catch (UniqueConstraintViolationException) {
             $row = TenantUsage::query()
-                ->where('tenant_id', $subscription->tenant_id)
+                ->where('tenant_id', $tenantId)
                 ->where('feature', $feature)
-                ->where('period_start', $periodStart)
                 ->lockForUpdate()
                 ->firstOrFail();
 
-            $row->period_end = $periodEnd;
-
             return $row;
         }
+
+        // CAN BE USED IF THE LIMIT WORK ON MONTHLY BASIS
+        // [$periodStart, $periodEnd] = $this->period($subscription);
+
+        // $row = TenantUsage::query()
+        //     ->where('tenant_id', $subscription->tenant_id)
+        //     ->where('feature', $feature)
+        //     ->where('period_start', $periodStart)
+        //     ->lockForUpdate()
+        //     ->first();
+
+        // if ($row instanceof TenantUsage) {
+        //     $row->period_end = $periodEnd;
+
+        //     return $row;
+        // }
+
+        // try {
+        //     return TenantUsage::query()->create([
+        //         'tenant_id' => $subscription->tenant_id,
+        //         'feature' => $feature,
+        //         'usage' => 0,
+        //         'period_start' => $periodStart,
+        //         'period_end' => $periodEnd,
+        //     ]);
+        // } catch (UniqueConstraintViolationException) {
+        //     $row = TenantUsage::query()
+        //         ->where('tenant_id', $subscription->tenant_id)
+        //         ->where('feature', $feature)
+        //         ->where('period_start', $periodStart)
+        //         ->lockForUpdate()
+        //         ->firstOrFail();
+
+        //     $row->period_end = $periodEnd;
+
+        //     return $row;
     }
 
     /**

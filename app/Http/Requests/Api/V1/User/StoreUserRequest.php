@@ -56,22 +56,22 @@ class StoreUserRequest extends FormRequest
         ];
     }
 
-    // public function after(): array
-    // {
-    //     return [
-    //         function (Validator $validator): void {
-    //             $featureService = app(FeatureService::class);
+    public function after(): array
+    {
+        return [
+            function (Validator $validator): void {
+                $featureService = app(FeatureService::class);
 
-    //             if ($featureService->canConsume(auth()->user()->tenant->subscription, 'users', 1)) {
-    //                 throw new \Exception('You have reached the maximum number of users for your subscription.');
-    //             }
+                if ($featureService->canConsume('users')) {
+                    throw new \Exception('You have reached the maximum number of users for your subscription.');
+                }
 
-    //             // if ($this->input('from_store_id') !== null && $this->input('from_store_id') === $this->input('to_store_id')) {
-    //             //     $validator->errors()->add('to_store_id', 'The destination store must be different from the source store.');
-    //             // }
-    //         },
-    //     ];
-    // }
+                // if ($this->input('from_store_id') !== null && $this->input('from_store_id') === $this->input('to_store_id')) {
+                //     $validator->errors()->add('to_store_id', 'The destination store must be different from the source store.');
+                // }
+            },
+        ];
+    }
 
     public function toDTO(): CreateUserDTO
     {

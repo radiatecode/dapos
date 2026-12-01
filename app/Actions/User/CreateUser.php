@@ -5,6 +5,7 @@ namespace App\Actions\User;
 use App\DTO\User\CreateUserDTO;
 use App\Models\User;
 use App\Services\AllocatedStores;
+use DA\Admin\Services\FeatureService;
 use Illuminate\Support\Facades\DB;
 
 class CreateUser
@@ -26,7 +27,9 @@ class CreateUser
                 return $this->syncStores->sync($user, $dto->storeIds);
             }
 
-            return $user->load(['role', 'stores']);
+            app(FeatureService::class)->consume('users');
+
+            return $user;
         });
     }
 }

@@ -16,12 +16,14 @@ use DA\Inventory\Http\Controllers\Api\V1\Dropdown\GetAttributeValuesDropdown;
 use DA\Inventory\Http\Controllers\Api\V1\Dropdown\GetBrandsDropdown;
 use DA\Inventory\Http\Controllers\Api\V1\Dropdown\GetCategoriesDropdown;
 use DA\Inventory\Http\Controllers\Api\V1\Dropdown\GetCustomersDropdown;
+use DA\Inventory\Http\Controllers\Api\V1\Dropdown\GetItemsDropdown;
 use DA\Inventory\Http\Controllers\Api\V1\Dropdown\GetStoresDropdown;
 use DA\Inventory\Http\Controllers\Api\V1\Dropdown\GetSuppliersDropdown;
 use DA\Inventory\Http\Controllers\Api\V1\Dropdown\GetTaxesDropdown;
 use DA\Inventory\Http\Controllers\Api\V1\Dropdown\GetUnitsDropdown;
 use DA\Inventory\Http\Controllers\Api\V1\InventoryController;
 use DA\Inventory\Http\Controllers\Api\V1\InventoryLayerController;
+use DA\Inventory\Http\Controllers\Api\V1\ItemController;
 use DA\Inventory\Http\Controllers\Api\V1\MinStockReportController;
 use DA\Inventory\Http\Controllers\Api\V1\ProductBatchController;
 use DA\Inventory\Http\Controllers\Api\V1\ProductController;
@@ -31,6 +33,7 @@ use DA\Inventory\Http\Controllers\Api\V1\PurchaseReportController;
 use DA\Inventory\Http\Controllers\Api\V1\PurchaseReturnController;
 use DA\Inventory\Http\Controllers\Api\V1\QuickSaleController;
 use DA\Inventory\Http\Controllers\Api\V1\QuickSalesReportController;
+use DA\Inventory\Http\Controllers\Api\V1\RawPurchaseController;
 use DA\Inventory\Http\Controllers\Api\V1\SaleController;
 use DA\Inventory\Http\Controllers\Api\V1\SalesInvoiceReportController;
 use DA\Inventory\Http\Controllers\Api\V1\SalesQuantityReportController;
@@ -135,6 +138,27 @@ Route::prefix('v1')->name('api.v1.')->middleware(['auth:sanctum'])->group(functi
         Route::get('barcode-labels/variants', [BarcodeLabelController::class, 'index'])
             ->middleware('permission:'.Permission::BarcodesPrint->value)
             ->name('barcode-labels.variants');
+    });
+
+    Route::middleware('feature:items')->group(function (): void {
+        Route::get('items-dropdown', GetItemsDropdown::class)
+            ->middleware('permission:'.Permission::ItemsView->value)
+            ->name('items.dropdown');
+        Route::get('items', [ItemController::class, 'index'])
+            ->middleware('permission:'.Permission::ItemsView->value)
+            ->name('items.index');
+        Route::post('items', [ItemController::class, 'store'])
+            ->middleware('permission:'.Permission::ItemsCreate->value)
+            ->name('items.store');
+        Route::post('items/delete', [ItemController::class, 'destroy'])
+            ->middleware('permission:'.Permission::ItemsDelete->value)
+            ->name('items.destroy');
+        Route::get('items/{id}', [ItemController::class, 'show'])
+            ->middleware('permission:'.Permission::ItemsView->value)
+            ->name('items.show');
+        Route::put('items/{id}', [ItemController::class, 'update'])
+            ->middleware('permission:'.Permission::ItemsUpdate->value)
+            ->name('items.update');
     });
 
     Route::middleware('feature:product_variants')->group(function (): void {
@@ -266,6 +290,33 @@ Route::prefix('v1')->name('api.v1.')->middleware(['auth:sanctum'])->group(functi
         Route::put('purchases/{id}', [PurchaseController::class, 'update'])
             ->middleware('permission:purchasing.update')
             ->name('purchases.update');
+    });
+
+    Route::middleware('feature:raw_purchases')->group(function (): void {
+        Route::get('raw-purchases', [RawPurchaseController::class, 'index'])
+            ->middleware('permission:'.Permission::RawPurchasesView->value)
+            ->name('raw-purchases.index');
+        Route::get('raw-purchases/summary', [RawPurchaseController::class, 'summary'])
+            ->middleware('permission:'.Permission::RawPurchasesView->value)
+            ->name('raw-purchases.summary');
+        Route::post('raw-purchases', [RawPurchaseController::class, 'store'])
+            ->middleware('permission:'.Permission::RawPurchasesCreate->value)
+            ->name('raw-purchases.store');
+        Route::post('raw-purchases/delete', [RawPurchaseController::class, 'destroy'])
+            ->middleware('permission:'.Permission::RawPurchasesDelete->value)
+            ->name('raw-purchases.destroy');
+        Route::put('raw-purchases/{id}/status', [RawPurchaseController::class, 'updateStatus'])
+            ->middleware('permission:'.Permission::RawPurchasesUpdate->value)
+            ->name('raw-purchases.status');
+        Route::post('raw-purchases/{id}/payments', [RawPurchaseController::class, 'storePayment'])
+            ->middleware('permission:'.Permission::RawPurchasesUpdate->value)
+            ->name('raw-purchases.payments.store');
+        Route::get('raw-purchases/{id}', [RawPurchaseController::class, 'show'])
+            ->middleware('permission:'.Permission::RawPurchasesView->value)
+            ->name('raw-purchases.show');
+        Route::put('raw-purchases/{id}', [RawPurchaseController::class, 'update'])
+            ->middleware('permission:'.Permission::RawPurchasesUpdate->value)
+            ->name('raw-purchases.update');
     });
 
     Route::middleware('feature:purchase_returns')->group(function (): void {

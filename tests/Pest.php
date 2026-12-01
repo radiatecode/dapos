@@ -134,6 +134,18 @@ function brandPayload(array $overrides = []): array
  * @param  array<string, mixed>  $overrides
  * @return array<string, mixed>
  */
+function itemPayload(array $overrides = []): array
+{
+    return array_replace([
+        'name' => 'Wheat Flour',
+        'description' => 'Food-grade wheat flour',
+    ], $overrides);
+}
+
+/**
+ * @param  array<string, mixed>  $overrides
+ * @return array<string, mixed>
+ */
 function customerPayload(array $overrides = []): array
 {
     return array_replace([

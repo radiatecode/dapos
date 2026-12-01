@@ -8,6 +8,7 @@ use DA\Inventory\Models\AttributeValue;
 use DA\Inventory\Models\Brand;
 use DA\Inventory\Models\Category;
 use DA\Inventory\Models\Customer;
+use DA\Inventory\Models\Item;
 use DA\Inventory\Models\Store;
 use DA\Inventory\Models\Supplier;
 use DA\Inventory\Models\Tax;
@@ -21,6 +22,7 @@ describe('authentication and authorization', function () {
         '/api/v1/categories-dropdown',
         '/api/v1/brands-dropdown',
         '/api/v1/units-dropdown',
+        '/api/v1/items-dropdown',
         '/api/v1/attribute-values-dropdown',
         '/api/v1/customers-dropdown',
         '/api/v1/suppliers-dropdown',
@@ -36,6 +38,7 @@ describe('authentication and authorization', function () {
         ['/api/v1/categories-dropdown', Permission::BrandsView],
         ['/api/v1/brands-dropdown', Permission::UnitsView],
         ['/api/v1/units-dropdown', Permission::BrandsView],
+        ['/api/v1/items-dropdown', Permission::BrandsView],
         ['/api/v1/attribute-values-dropdown', Permission::BrandsView],
         ['/api/v1/customers-dropdown', Permission::SuppliersView],
         ['/api/v1/suppliers-dropdown', Permission::StoresView],
@@ -123,6 +126,33 @@ describe('catalog dropdowns', function () {
             ->assertJsonPath('results.0.label', 'Piece')
             ->assertJsonPath('pagination.more', false)
             ->assertJsonMissing(['label' => 'Foreign unit']);
+    });
+
+    it('returns tenant items in select2 format and hides other tenants', function () {
+        $tenant = Tenant::factory()->create();
+        actingAsTenantUser($tenant, [Permission::ItemsView]);
+        $match = Item::factory()->create([
+            'tenant_id' => $tenant->id,
+            'name' => 'Wheat Flour',
+            'image' => 'catalog/items/wheat.jpg',
+        ]);
+        Item::factory()->create([
+            'tenant_id' => $tenant->id,
+            'name' => 'Sugar',
+        ]);
+        Item::withoutEvents(fn () => Item::factory()->create([
+            'name' => 'Foreign item',
+        ]));
+
+        $this->getJson('/api/v1/items-dropdown?search=Wheat')
+            ->assertOk()
+            ->assertJsonPath('results.0.id', $match->id)
+            ->assertJsonPath('results.0.label', 'Wheat Flour')
+            ->assertJsonPath('results.0.name', 'Wheat Flour')
+            ->assertJsonPath('results.0.image_url', Storage::disk('public')->url('catalog/items/wheat.jpg'))
+            ->assertJsonPath('pagination.more', false)
+            ->assertJsonCount(1, 'results')
+            ->assertJsonMissing(['label' => 'Foreign item']);
     });
 
     it('returns an empty attribute value dropdown when attribute_id is missing', function () {

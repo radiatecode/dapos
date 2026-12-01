@@ -11,6 +11,11 @@ enum Permission: string
     case ProductsUpdate = 'products.update';
     case ProductsDelete = 'products.delete';
 
+    case ItemsView = 'items.view';
+    case ItemsCreate = 'items.create';
+    case ItemsUpdate = 'items.update';
+    case ItemsDelete = 'items.delete';
+
     case BarcodesPrint = 'barcodes.print';
 
     case CategoriesView = 'categories.view';
@@ -57,6 +62,11 @@ enum Permission: string
     case PurchasingCreate = 'purchasing.create';
     case PurchasingUpdate = 'purchasing.update';
     case PurchasingDelete = 'purchasing.delete';
+
+    case RawPurchasesView = 'raw-purchases.view';
+    case RawPurchasesCreate = 'raw-purchases.create';
+    case RawPurchasesUpdate = 'raw-purchases.update';
+    case RawPurchasesDelete = 'raw-purchases.delete';
 
     case InventoryView = 'inventory.view';
     case InventoryMovementsView = 'inventory.movements.view';
@@ -144,6 +154,10 @@ enum Permission: string
             self::ProductsCreate => 'Create products',
             self::ProductsUpdate => 'Update products',
             self::ProductsDelete => 'Delete products',
+            self::ItemsView => 'View items',
+            self::ItemsCreate => 'Create items',
+            self::ItemsUpdate => 'Update items',
+            self::ItemsDelete => 'Delete items',
             self::BarcodesPrint => 'Print barcode labels',
             self::CategoriesView => 'View categories',
             self::CategoriesCreate => 'Create categories',
@@ -181,6 +195,10 @@ enum Permission: string
             self::PurchasingCreate => 'Create purchases',
             self::PurchasingUpdate => 'Update purchases',
             self::PurchasingDelete => 'Delete purchases',
+            self::RawPurchasesView => 'View raw material purchases',
+            self::RawPurchasesCreate => 'Create raw material purchases',
+            self::RawPurchasesUpdate => 'Update raw material purchases',
+            self::RawPurchasesDelete => 'Delete raw material purchases',
             self::InventoryView => 'View inventory',
             self::InventoryMovementsView => 'View inventory movements',
             self::InventoryLayersView => 'View inventory layers',
@@ -251,6 +269,7 @@ enum Permission: string
         return match ($this) {
             self::DashboardView => 'Overview',
             self::ProductsView, self::ProductsCreate, self::ProductsUpdate, self::ProductsDelete,
+            self::ItemsView, self::ItemsCreate, self::ItemsUpdate, self::ItemsDelete,
             self::BarcodesPrint,
             self::CategoriesView, self::CategoriesCreate, self::CategoriesUpdate, self::CategoriesDelete,
             self::BrandsView, self::BrandsCreate, self::BrandsUpdate, self::BrandsDelete,
@@ -261,6 +280,7 @@ enum Permission: string
             self::LocationsView, self::LocationsCreate, self::LocationsUpdate, self::LocationsDelete,
             self::StoresView, self::StoresCreate, self::StoresUpdate, self::StoresDelete => 'Locations',
             self::PurchasingView, self::PurchasingCreate, self::PurchasingUpdate, self::PurchasingDelete,
+            self::RawPurchasesView, self::RawPurchasesCreate, self::RawPurchasesUpdate, self::RawPurchasesDelete,
             self::InventoryView, self::InventoryMovementsView, self::InventoryLayersView,
             self::InventoryAdjustmentView, self::InventoryAdjustmentCreate, self::InventoryAdjustmentUpdate, self::InventoryAdjustmentDelete,
             self::InventoryTransferView, self::InventoryTransferCreate, self::InventoryTransferUpdate, self::InventoryTransferDelete,
@@ -302,6 +322,9 @@ enum Permission: string
             self::ProductsView,
             self::ProductsCreate,
             self::ProductsUpdate,
+            self::ItemsView,
+            self::ItemsCreate,
+            self::ItemsUpdate,
             self::BarcodesPrint,
             self::CategoriesView, self::CategoriesCreate, self::CategoriesUpdate,
             self::BrandsView, self::BrandsCreate, self::BrandsUpdate,
@@ -312,6 +335,7 @@ enum Permission: string
             self::LocationsView, self::LocationsCreate, self::LocationsUpdate,
             self::StoresView, self::StoresCreate, self::StoresUpdate,
             self::PurchasingView, self::PurchasingCreate, self::PurchasingUpdate,
+            self::RawPurchasesView, self::RawPurchasesCreate, self::RawPurchasesUpdate,
             self::InventoryView, self::InventoryMovementsView, self::InventoryLayersView,
             self::InventoryAdjustmentView, self::InventoryAdjustmentCreate, self::InventoryAdjustmentUpdate, self::InventoryAdjustmentDelete,
             self::InventoryTransferView, self::InventoryTransferCreate, self::InventoryTransferUpdate, self::InventoryTransferDelete,
@@ -339,9 +363,11 @@ enum Permission: string
             self::CustomersView, self::CustomersCreate, self::CustomersUpdate,
             self::SuppliersView, self::SuppliersCreate, self::SuppliersUpdate,
             self::ProductsView, self::ProductsCreate, self::ProductsUpdate, self::BarcodesPrint,
+            self::ItemsView, self::ItemsCreate, self::ItemsUpdate,
             self::LocationsView, self::LocationsCreate, self::LocationsUpdate,
             self::StoresView, self::StoresCreate, self::StoresUpdate,
             self::PurchasingView, self::PurchasingCreate, self::PurchasingUpdate,
+            self::RawPurchasesView, self::RawPurchasesCreate, self::RawPurchasesUpdate,
             self::ExpenseCategoriesView, self::ExpenseCategoriesCreate, self::ExpenseCategoriesUpdate,
             self::ExpensesView, self::ExpensesCreate, self::ExpensesUpdate,
             self::OnlyCreatorUpdate,

@@ -14,10 +14,12 @@ enum Features: string
     case SALES = 'sales';
     case QUICK_SALES = 'quick_sales';
     case PURCHASES = 'purchases';
+    case RAW_PURCHASES = 'raw_purchases';
     case PURCHASE_RETURNS = 'purchase_returns';
     case EXPENSES = 'expenses';
     case CUSTOMERS = 'customers';
     case PRODUCT_VARIANTS = 'product_variants';
+    case ITEMS = 'items';
     case TAX_SETTINGS = 'tax_settings';
     case PRINTER_SETTINGS = 'printer_settings';
     case CURRENCY_SETTINGS = 'currency_settings';
@@ -54,10 +56,12 @@ enum Features: string
             self::SALES => 'Sales',
             self::QUICK_SALES => 'Quick Sales',
             self::PURCHASES => 'Purchases',
+            self::RAW_PURCHASES => 'Raw Material Purchases',
             self::PURCHASE_RETURNS => 'Purchase Return',
             self::EXPENSES => 'Expenses',
             self::CUSTOMERS => 'Customers',
             self::PRODUCT_VARIANTS => 'Product Variants',
+            self::ITEMS => 'Items',
             self::TAX_SETTINGS => 'Tax Settings',
             self::PRINTER_SETTINGS => 'Printer Settings',
             self::CURRENCY_SETTINGS => 'Currency Settings',
@@ -130,10 +134,12 @@ enum Features: string
             self::SALES,
             self::QUICK_SALES,
             self::PURCHASES,
+            self::RAW_PURCHASES,
             self::PURCHASE_RETURNS,
             self::EXPENSES,
             self::CUSTOMERS,
             self::PRODUCT_VARIANTS,
+            self::ITEMS,
             self::TAX_SETTINGS,
             self::PRINTER_SETTINGS,
             self::CURRENCY_SETTINGS,
