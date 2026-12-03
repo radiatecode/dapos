@@ -11,10 +11,11 @@ class RawPurchaseTotals
     /**
      * Line total is quantity × unit cost − line discount + line tax.
      * Subtotal is the sum of quantity × unit cost.
-     * Grand total is the sum of line totals − header discount + header tax.
+     * Grand total is the sum of line totals − header discount, plus overall tax.
+     * Overall tax is the tax percentage of that discounted line total.
      * On create, payment status follows the opening paid amount.
      *
-     * @return array{subtotal: string, grand_total: string, payment_status: RawPurchasePaymentStatus, lines: list<string>}
+     * @return array{subtotal: string, tax_amount: string, grand_total: string, payment_status: RawPurchasePaymentStatus, lines: list<string>}
      */
     public function calculate(RawPurchaseDTO $dto): array
     {
@@ -31,16 +32,20 @@ class RawPurchaseTotals
             $lineTotalsSum = Decimal::add($lineTotalsSum, $lineTotal);
         }
 
-        $grandTotal = Decimal::add(Decimal::sub($lineTotalsSum, $dto->discountAmount), $dto->taxAmount);
+        $taxable = Decimal::sub($lineTotalsSum, $dto->discountAmount);
 
-        if (Decimal::isNegative($grandTotal)) {
+        if (Decimal::isNegative($taxable)) {
             throw ValidationException::withMessages([
                 'discount_amount' => 'The grand total cannot be negative.',
             ]);
         }
 
+        $taxAmount = Decimal::percentOf($taxable, $dto->taxPercent);
+        $grandTotal = Decimal::add($taxable, $taxAmount);
+
         return [
             'subtotal' => $subtotal,
+            'tax_amount' => $taxAmount,
             'grand_total' => $grandTotal,
             'payment_status' => $this->paymentStatus($grandTotal, $dto->paidAmount),
             'lines' => $lines,

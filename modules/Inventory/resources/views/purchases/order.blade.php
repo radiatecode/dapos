@@ -269,7 +269,12 @@
             <td class="text-end">{{ $numbers->amount($purchase->discount_amount) }}</td>
         </tr>
         <tr>
-            <td>Tax</td>
+            <td>
+                Tax
+                @if ((float) $purchase->tax_percent > 0)
+                    ({{ rtrim(rtrim(number_format((float) $purchase->tax_percent, 2, '.', ''), '0'), '.') }}%)
+                @endif
+            </td>
             <td class="text-end">{{ $numbers->amount($purchase->tax_amount) }}</td>
         </tr>
         <tr>

@@ -47,7 +47,8 @@ abstract class PurchaseRequest extends FormRequest
             ],
             'order_date' => ['required', 'date'],
             'discount_amount' => ['sometimes', 'numeric', 'min:0', 'decimal:0,4'],
-            'tax_amount' => ['sometimes', 'numeric', 'min:0', 'decimal:0,4'],
+            'tax_percent' => ['sometimes', 'numeric', 'min:0', 'max:100', 'decimal:0,4'],
+            'tax_amount' => ['missing'],
             'paid_amount' => $this->isMethod('POST')
                 ? ['sometimes', 'numeric', 'min:0', 'decimal:0,4']
                 : ['missing'],
@@ -90,6 +91,7 @@ abstract class PurchaseRequest extends FormRequest
             'store_id.exists' => 'The selected store is invalid.',
             'po_number.unique' => 'The PO number has already been taken.',
             'items.required' => 'At least one purchase item is required.',
+            'tax_amount.missing' => 'The tax amount is calculated from the tax percentage.',
             'items.min' => 'At least one purchase item is required.',
             'items.*.product_variant_id.exists' => 'The selected product variant is invalid.',
             'items.*.discount_amount' => 'The discount cannot exceed the line amount.',
@@ -169,7 +171,7 @@ abstract class PurchaseRequest extends FormRequest
             poNumber: $validated['po_number'] ?? null,
             orderDate: $validated['order_date'],
             discountAmount: $this->money($validated['discount_amount'] ?? 0),
-            taxAmount: $this->money($validated['tax_amount'] ?? 0),
+            taxPercent: $this->money($validated['tax_percent'] ?? 0),
             paidAmount: $this->money($validated['paid_amount'] ?? 0),
             status: isset($validated['status'])
                 ? PurchaseStatus::from($validated['status'])

@@ -284,7 +284,6 @@ describe('store access', function () {
             'supplier_id' => $supplier->id,
             'store_id' => $blocked->id,
             'discount_amount' => '0',
-            'tax_amount' => '0',
             'items' => [[
                 'product_variant_id' => $variant->id,
                 'quantity' => '2',

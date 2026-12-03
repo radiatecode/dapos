@@ -17,7 +17,7 @@ class RawPurchaseDTO extends Data
         public string $purchaseDate,
         public string $currency,
         public string $discountAmount,
-        public string $taxAmount,
+        public string $taxPercent,
         public string $paidAmount,
         public RawPurchaseStatus $status,
         public ?string $remarks,

@@ -41,6 +41,7 @@ class RawPurchaseFactory extends Factory
             'currency' => 'BDT',
             'subtotal' => '10.0000',
             'discount_amount' => '0.0000',
+            'tax_percent' => '0.0000',
             'tax_amount' => '0.0000',
             'grand_total' => '10.0000',
             'status' => RawPurchaseStatus::Pending,

@@ -82,7 +82,6 @@ if (! function_exists('receivePurchase')) {
             'supplier_id' => $supplierId,
             'store_id' => $storeId,
             'discount_amount' => '0',
-            'tax_amount' => '0',
             'items' => [[
                 'product_variant_id' => $variantId,
                 'quantity' => $quantity,
@@ -137,7 +136,6 @@ function purchaseReturnPayload(array $overrides = []): array
             'quantity' => '5',
             'unit_cost' => '80',
             'discount_amount' => '0',
-            'tax_amount' => '0',
         ]],
     ], $overrides);
 }
@@ -1002,7 +1000,6 @@ describe('summary and returnable lines', function () {
             'supplier_id' => $catalog['supplier_id'],
             'store_id' => $catalog['store_id'],
             'discount_amount' => '0',
-            'tax_amount' => '0',
             'items' => [[
                 'product_variant_id' => $catalog['variant_id'],
                 'quantity' => '20',

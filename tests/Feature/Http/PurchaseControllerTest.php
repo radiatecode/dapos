@@ -264,6 +264,7 @@ describe('store', function () {
                 'discount_amount' => '1',
                 'tax_amount' => '0.5',
             ]],
+            'tax_percent' => '10',
             'created_by' => 999,
             'subtotal' => '1',
             'grand_total' => '1',
@@ -273,10 +274,11 @@ describe('store', function () {
             ->assertJsonPath('data.order_date', '2026-09-26')
             ->assertJsonPath('data.subtotal', '20.0000')
             ->assertJsonPath('data.discount_amount', '2.0000')
-            ->assertJsonPath('data.tax_amount', '1.0000')
-            ->assertJsonPath('data.grand_total', '18.5000')
+            ->assertJsonPath('data.tax_percent', '10.0000')
+            ->assertJsonPath('data.tax_amount', '1.7500')
+            ->assertJsonPath('data.grand_total', '19.2500')
             ->assertJsonPath('data.paid_amount', '0.0000')
-            ->assertJsonPath('data.due_amount', '18.5000')
+            ->assertJsonPath('data.due_amount', '19.2500')
             ->assertJsonPath('data.status', 'Pending')
             ->assertJsonPath('data.payment_status', 'Unpaid')
             ->assertJsonPath('data.notes', 'Weekly restock')
@@ -295,12 +297,38 @@ describe('store', function () {
             'tenant_id' => $tenant->id,
             'po_number' => 'PO-'.now()->format('Ymd').'-0001',
             'created_by' => $user->id,
-            'grand_total' => '18.5000',
+            'grand_total' => '19.2500',
             'paid_amount' => '0.0000',
-            'due_amount' => '18.5000',
+            'due_amount' => '19.2500',
             'payment_status' => 'Unpaid',
             'status' => 'Pending',
         ]);
+    });
+
+    it('calculates the overall tax from a percentage and rejects a tax amount', function () {
+        actingAsTenantUser(permissions: [Permission::PurchasingCreate]);
+        $catalog = purchaseCatalog();
+
+        $this->postJson('/api/v1/purchases', purchasePayload([
+            'supplier_id' => $catalog['supplier']->id,
+            'store_id' => $catalog['store']->id,
+            'discount_amount' => '0',
+            'tax_amount' => '5',
+            'items' => [[
+                'product_variant_id' => $catalog['variant']->id,
+                'quantity' => '1',
+                'unit_cost' => '10',
+            ]],
+        ]))
+            ->assertUnprocessable()
+            ->assertJsonPath('errors.tax_amount.0', 'The tax amount is calculated from the tax percentage.');
+
+        $this->postJson('/api/v1/purchases', purchasePayload([
+            'supplier_id' => $catalog['supplier']->id,
+            'store_id' => $catalog['store']->id,
+            'tax_percent' => '101',
+        ]))->assertUnprocessable()
+            ->assertJsonValidationErrors('tax_percent');
     });
 
     it('stores inclusive tax on the line without adding it to the line total', function () {
@@ -311,7 +339,6 @@ describe('store', function () {
             'supplier_id' => $catalog['supplier']->id,
             'store_id' => $catalog['store']->id,
             'discount_amount' => '0',
-            'tax_amount' => '0',
             'items' => [[
                 'product_variant_id' => $catalog['variant']->id,
                 'quantity' => '1',
@@ -344,7 +371,6 @@ describe('store', function () {
             'po_number' => 'PO-CUSTOM',
             'status' => 'Ordered',
             'discount_amount' => '0',
-            'tax_amount' => '0',
             'paid_amount' => '2',
             'payment_status' => 'Paid',
         ]))
@@ -368,7 +394,6 @@ describe('store', function () {
             'supplier_id' => $catalog['supplier']->id,
             'store_id' => $catalog['store']->id,
             'discount_amount' => '0',
-            'tax_amount' => '0',
             'paid_amount' => '5',
             'payment_status' => 'Unpaid',
             'items' => [[
@@ -392,7 +417,6 @@ describe('store', function () {
             'supplier_id' => $catalog['supplier']->id,
             'store_id' => $catalog['store']->id,
             'discount_amount' => '0',
-            'tax_amount' => '0',
             'paid_amount' => '6',
             'items' => [[
                 'product_variant_id' => $catalog['variant']->id,
@@ -507,7 +531,6 @@ describe('store', function () {
             'supplier_id' => $catalog['supplier']->id,
             'store_id' => $catalog['store']->id,
             'discount_amount' => '100',
-            'tax_amount' => '0',
             'items' => [[
                 'product_variant_id' => $catalog['variant']->id,
                 'quantity' => '1',
@@ -531,7 +554,6 @@ describe('update', function () {
             'store_id' => $catalog['store']->id,
             'po_number' => 'PO-EDIT',
             'discount_amount' => '0',
-            'tax_amount' => '0',
             'items' => [
                 [
                     'product_variant_id' => $catalog['variant']->id,
@@ -553,7 +575,6 @@ describe('update', function () {
             'store_id' => $catalog['store']->id,
             'po_number' => 'PO-EDIT',
             'discount_amount' => '1',
-            'tax_amount' => '0',
             'items' => [[
                 'id' => $keptId,
                 'product_variant_id' => $second->id,
@@ -586,7 +607,6 @@ describe('update', function () {
             'supplier_id' => $catalog['supplier']->id,
             'store_id' => $catalog['store']->id,
             'discount_amount' => '0',
-            'tax_amount' => '0',
             'paid_amount' => '5',
             'items' => [[
                 'product_variant_id' => $catalog['variant']->id,
@@ -599,7 +619,6 @@ describe('update', function () {
             'supplier_id' => $catalog['supplier']->id,
             'store_id' => $catalog['store']->id,
             'discount_amount' => '0',
-            'tax_amount' => '0',
             'items' => [[
                 'id' => $created->json('data.items.0.id'),
                 'product_variant_id' => $catalog['variant']->id,
@@ -643,7 +662,6 @@ describe('received and pending status', function () {
             'supplier_id' => $catalog['supplier']->id,
             'store_id' => $catalog['store']->id,
             'discount_amount' => '0',
-            'tax_amount' => '0',
             'items' => [[
                 'product_variant_id' => $catalog['variant']->id,
                 'quantity' => '1',
@@ -698,7 +716,6 @@ describe('payments', function () {
             'supplier_id' => $catalog['supplier']->id,
             'store_id' => $catalog['store']->id,
             'discount_amount' => '0',
-            'tax_amount' => '0',
             'paid_amount' => '400',
             'items' => [[
                 'product_variant_id' => $catalog['variant']->id,
@@ -742,7 +759,6 @@ describe('payments', function () {
             'supplier_id' => $catalog['supplier']->id,
             'store_id' => $catalog['store']->id,
             'discount_amount' => '0',
-            'tax_amount' => '0',
             'paid_amount' => '400',
             'items' => [[
                 'product_variant_id' => $catalog['variant']->id,
@@ -770,7 +786,6 @@ describe('payments', function () {
             'supplier_id' => $catalog['supplier']->id,
             'store_id' => $catalog['store']->id,
             'discount_amount' => '0',
-            'tax_amount' => '0',
             'paid_amount' => '5',
             'items' => [[
                 'product_variant_id' => $catalog['variant']->id,

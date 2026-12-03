@@ -40,7 +40,8 @@ class PurchaseWriter
         $purchase->order_date = $dto->orderDate;
         $purchase->subtotal = $totals['subtotal'];
         $purchase->discount_amount = $dto->discountAmount;
-        $purchase->tax_amount = $dto->taxAmount;
+        $purchase->tax_percent = $dto->taxPercent;
+        $purchase->tax_amount = $totals['tax_amount'];
         $purchase->grand_total = $totals['grand_total'];
         $purchase->paid_amount = $totals['paid_amount'];
         $purchase->due_amount = $totals['due_amount'];

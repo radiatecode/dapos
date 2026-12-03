@@ -61,6 +61,19 @@ final class Decimal
         return self::compare($value, '0') === -1;
     }
 
+    /**
+     * Percentage of an amount, rounded half up to 4 decimal places.
+     */
+    public static function percentOf(mixed $amount, mixed $percent): string
+    {
+        $product = bcmul(self::normalize($amount), self::normalize($percent), 8);
+        $raw = bcdiv($product, '100', 8);
+        $negative = bccomp($raw, '0', 8) < 0;
+        $rounded = bcadd(ltrim($raw, '-'), '0.00005', self::SCALE);
+
+        return $negative ? bcmul($rounded, '-1', self::SCALE) : $rounded;
+    }
+
     public static function abs(mixed $value): string
     {
         $normalized = self::normalize($value);

@@ -27,8 +27,17 @@ class RawPurchaseResource extends JsonResource
             'currency' => $this->currency,
             'subtotal' => $this->subtotal,
             'discount_amount' => $this->discount_amount,
+            'tax_percent' => $this->tax_percent,
             'tax_amount' => $this->tax_amount,
             'grand_total' => $this->grand_total,
+            'paid_amount' => $this->when(
+                array_key_exists('paid_amount', $this->getAttributes()),
+                fn (): string => Decimal::normalize($this->getAttributes()['paid_amount'] ?? 0),
+            ),
+            'due_amount' => $this->when(
+                array_key_exists('paid_amount', $this->getAttributes()),
+                fn (): string => $this->due_amount,
+            ),
             'status' => $this->status?->value,
             'payment_status' => $this->payment_status?->value,
             'remarks' => $this->remarks,

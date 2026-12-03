@@ -39,7 +39,8 @@ class RawPurchaseWriter
         $purchase->currency = $dto->currency;
         $purchase->subtotal = $totals['subtotal'];
         $purchase->discount_amount = $dto->discountAmount;
-        $purchase->tax_amount = $dto->taxAmount;
+        $purchase->tax_percent = $dto->taxPercent;
+        $purchase->tax_amount = $totals['tax_amount'];
         $purchase->grand_total = $totals['grand_total'];
         $purchase->status = $dto->status;
         $purchase->payment_status = $totals['payment_status'];

@@ -411,7 +411,7 @@ describe('creator ownership', function () {
                 poNumber: $purchase->po_number,
                 orderDate: $purchase->order_date->toDateString(),
                 discountAmount: '0',
-                taxAmount: '0',
+                taxPercent: '0',
                 paidAmount: '0',
                 status: PurchaseStatus::Pending,
                 notes: 'changed',

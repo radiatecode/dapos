@@ -54,7 +54,8 @@ abstract class RawPurchaseRequest extends FormRequest
                 Rule::exists('currencies', 'code')->where(fn ($query) => $query->where('is_active', true)),
             ],
             'discount_amount' => ['sometimes', 'numeric', 'min:0', 'decimal:0,4'],
-            'tax_amount' => ['sometimes', 'numeric', 'min:0', 'decimal:0,4'],
+            'tax_percent' => ['sometimes', 'numeric', 'min:0', 'max:100', 'decimal:0,4'],
+            'tax_amount' => ['missing'],
             'paid_amount' => $this->isMethod('POST')
                 ? ['sometimes', 'numeric', 'min:0', 'decimal:0,4']
                 : ['missing'],
@@ -99,6 +100,7 @@ abstract class RawPurchaseRequest extends FormRequest
             'currency.exists' => 'The selected currency is invalid.',
             'status.enum' => 'The selected status is invalid.',
             'payment_status.missing' => 'The payment status is calculated from payments.',
+            'tax_amount.missing' => 'The tax amount is calculated from the tax percentage.',
             'paid_amount.missing' => 'The paid amount field must be missing.',
             'items.required' => 'At least one raw purchase item is required.',
             'items.min' => 'At least one raw purchase item is required.',
@@ -188,7 +190,7 @@ abstract class RawPurchaseRequest extends FormRequest
             purchaseDate: $validated['purchase_date'],
             currency: $validated['currency'],
             discountAmount: $this->money($validated['discount_amount'] ?? 0),
-            taxAmount: $this->money($validated['tax_amount'] ?? 0),
+            taxPercent: $this->money($validated['tax_percent'] ?? 0),
             paidAmount: $this->money($validated['paid_amount'] ?? 0),
             status: isset($validated['status'])
                 ? RawPurchaseStatus::from($validated['status'])

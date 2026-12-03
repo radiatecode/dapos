@@ -40,6 +40,7 @@ class PurchaseFactory extends Factory
             'order_date' => now()->toDateString(),
             'subtotal' => '10.0000',
             'discount_amount' => '0.0000',
+            'tax_percent' => '0.0000',
             'tax_amount' => '0.0000',
             'grand_total' => '10.0000',
             'paid_amount' => '0.0000',

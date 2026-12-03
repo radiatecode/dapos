@@ -16,7 +16,7 @@ class PurchaseDTO extends Data
         public ?string $poNumber,
         public string $orderDate,
         public string $discountAmount,
-        public string $taxAmount,
+        public string $taxPercent,
         public string $paidAmount,
         public PurchaseStatus $status,
         public ?string $notes,

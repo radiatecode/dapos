@@ -34,6 +34,7 @@ use DA\Inventory\Http\Controllers\Api\V1\PurchaseReturnController;
 use DA\Inventory\Http\Controllers\Api\V1\QuickSaleController;
 use DA\Inventory\Http\Controllers\Api\V1\QuickSalesReportController;
 use DA\Inventory\Http\Controllers\Api\V1\RawPurchaseController;
+use DA\Inventory\Http\Controllers\Api\V1\RawPurchaseReportController;
 use DA\Inventory\Http\Controllers\Api\V1\SaleController;
 use DA\Inventory\Http\Controllers\Api\V1\SalesInvoiceReportController;
 use DA\Inventory\Http\Controllers\Api\V1\SalesQuantityReportController;
@@ -430,6 +431,16 @@ Route::prefix('v1')->name('api.v1.')->middleware(['auth:sanctum'])->group(functi
             Route::get('summary', [PurchaseReportController::class, 'summary'])->name('summary');
             Route::get('export/pdf', [PurchaseReportController::class, 'exportPdf'])->name('export.pdf');
             Route::get('export/excel', [PurchaseReportController::class, 'exportExcel'])->name('export.excel');
+        });
+
+    Route::prefix('reports/raw-purchases')
+        ->name('reports.raw-purchases.')
+        ->middleware(['permission:'.Permission::RawPurchasesReportsView->value, 'feature:raw_purchase_report'])
+        ->group(function (): void {
+            Route::get('/', [RawPurchaseReportController::class, 'index'])->name('index');
+            Route::get('summary', [RawPurchaseReportController::class, 'summary'])->name('summary');
+            Route::get('export/pdf', [RawPurchaseReportController::class, 'exportPdf'])->name('export.pdf');
+            Route::get('export/excel', [RawPurchaseReportController::class, 'exportExcel'])->name('export.excel');
         });
 
     Route::prefix('reports/sales-invoices')

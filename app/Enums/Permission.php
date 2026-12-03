@@ -112,6 +112,7 @@ enum Permission: string
     case QuickSalesReportsView = 'quick-sales.reports.view';
     case ExpensesReportsView = 'expenses.reports.view';
     case PurchasesReportsView = 'purchases.reports.view';
+    case RawPurchasesReportsView = 'raw-purchases.reports.view';
 
     case SettingsView = 'settings.view';
     case SettingsUpdate = 'settings.update';
@@ -235,6 +236,7 @@ enum Permission: string
             self::QuickSalesReportsView => 'View quick sales reports',
             self::ExpensesReportsView => 'View expense reports',
             self::PurchasesReportsView => 'View purchase reports',
+            self::RawPurchasesReportsView => 'View raw purchase reports',
             self::SettingsView => 'View settings',
             self::SettingsUpdate => 'Update settings',
             self::UsersView => 'View users',
@@ -290,7 +292,7 @@ enum Permission: string
             self::ReturnsView, self::ReturnsCreate, self::ReturnsUpdate, self::ReturnsDelete,
             self::CashRegisterView, self::CashRegisterManage => 'Sales',
             self::SalesReportsView, self::SalesQuantityReportsView, self::TopSalesReportsView, self::SalesInvoicesReportsView, self::ProfitReportsView, self::MinStockReportsView, self::CurrentStockValueReportsView,
-            self::QuickSalesReportsView, self::ExpensesReportsView, self::PurchasesReportsView => 'Reports',
+            self::QuickSalesReportsView, self::ExpensesReportsView, self::PurchasesReportsView, self::RawPurchasesReportsView => 'Reports',
             self::SettingsView, self::SettingsUpdate => 'Settings',
             self::UsersView, self::UsersCreate, self::UsersUpdate, self::UsersDelete,
             self::RolesView, self::RolesCreate, self::RolesUpdate, self::RolesDelete => 'Access',
@@ -346,6 +348,7 @@ enum Permission: string
             self::QuickSalesReportsView,
             self::ExpensesReportsView,
             self::PurchasesReportsView,
+            self::RawPurchasesReportsView,
             self::SettingsView,
             self::TaxesView, self::TaxesCreate,
             self::ExpenseCategoriesView, self::ExpenseCategoriesCreate, self::ExpenseCategoriesUpdate,

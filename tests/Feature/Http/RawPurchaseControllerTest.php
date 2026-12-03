@@ -26,7 +26,7 @@ function rawPurchasePayload(array $overrides = []): array
         'purchase_date' => '2026-11-30',
         'currency' => 'BDT',
         'discount_amount' => '2',
-        'tax_amount' => '1',
+        'tax_percent' => '0',
         'remarks' => 'Weekly flour order',
         'items' => [[
             'item_id' => 1,
@@ -334,6 +334,7 @@ describe('store', function () {
             'tenant_id' => 999999,
             'grand_total' => '1',
             'status' => 'Ordered',
+            'tax_percent' => '10',
             'items' => [
                 [
                     'item_id' => $catalog['item_id'],
@@ -357,8 +358,9 @@ describe('store', function () {
             ->assertJsonPath('data.currency', 'BDT')
             ->assertJsonPath('data.subtotal', '25.0000')
             ->assertJsonPath('data.discount_amount', '2.0000')
-            ->assertJsonPath('data.tax_amount', '1.0000')
-            ->assertJsonPath('data.grand_total', '23.5000')
+            ->assertJsonPath('data.tax_percent', '10.0000')
+            ->assertJsonPath('data.tax_amount', '2.2500')
+            ->assertJsonPath('data.grand_total', '24.7500')
             ->assertJsonPath('data.status', 'Ordered')
             ->assertJsonPath('data.payment_status', 'Unpaid')
             ->assertJsonCount(0, 'data.payments')
@@ -376,7 +378,7 @@ describe('store', function () {
             'purchase_date' => '2026-11-30',
             'currency' => 'BDT',
             'subtotal' => '25.0000',
-            'grand_total' => '23.5000',
+            'grand_total' => '24.7500',
             'status' => 'Ordered',
             'payment_status' => 'Unpaid',
             'remarks' => 'Weekly flour order',
@@ -392,6 +394,39 @@ describe('store', function () {
             'total' => '19.5000',
         ]);
         $this->assertDatabaseCount('purchases', 0);
+    });
+
+    it('calculates the overall tax from a percentage and rejects a tax amount', function () {
+        $tenant = Tenant::factory()->create();
+        actingAsTenantUser($tenant, [Permission::RawPurchasesCreate]);
+        $catalog = rawPurchaseCatalog($tenant->id);
+
+        $this->postJson('/api/v1/raw-purchases', rawPurchasePayload([
+            'supplier_id' => $catalog['supplier_id'],
+            'store_id' => $catalog['store_id'],
+            'discount_amount' => '0',
+            'tax_amount' => '5',
+            'items' => [[
+                'item_id' => $catalog['item_id'],
+                'quantity' => '1',
+                'unit_cost' => '100',
+            ]],
+        ]))->assertUnprocessable()
+            ->assertJsonPath('errors.tax_amount.0', 'The tax amount is calculated from the tax percentage.');
+
+        $this->postJson('/api/v1/raw-purchases', rawPurchasePayload([
+            'supplier_id' => $catalog['supplier_id'],
+            'store_id' => $catalog['store_id'],
+            'invoice_no' => 'RM-TAX',
+            'discount_amount' => '0',
+            'tax_percent' => '101',
+            'items' => [[
+                'item_id' => $catalog['item_id'],
+                'quantity' => '1',
+                'unit_cost' => '100',
+            ]],
+        ]))->assertUnprocessable()
+            ->assertJsonValidationErrors('tax_percent');
     });
 
     it('generates an invoice number when one is not sent', function () {
@@ -410,7 +445,7 @@ describe('store', function () {
                 'unit_cost' => '4',
             ]],
             'discount_amount' => '0',
-            'tax_amount' => '0',
+            'tax_percent' => '0',
         ]))->assertCreated()
             ->assertJsonPath('data.invoice_no', 'RM-20261130-0001')
             ->assertJsonPath('data.grand_total', '4.0000')
@@ -428,7 +463,7 @@ describe('store', function () {
             'store_id' => $catalog['store_id'],
             'invoice_no' => 'RM-OPEN',
             'discount_amount' => '0',
-            'tax_amount' => '0',
+            'tax_percent' => '0',
             'paid_amount' => '4',
             'items' => [[
                 'item_id' => $catalog['item_id'],
@@ -471,7 +506,7 @@ describe('store', function () {
             'supplier_id' => $catalog['supplier_id'],
             'store_id' => $catalog['store_id'],
             'discount_amount' => '0',
-            'tax_amount' => '0',
+            'tax_percent' => '0',
             'paid_amount' => '10',
             'items' => [[
                 'item_id' => $catalog['item_id'],
@@ -494,7 +529,7 @@ describe('store', function () {
             'supplier_id' => $catalog['supplier_id'],
             'store_id' => $catalog['store_id'],
             'discount_amount' => '0',
-            'tax_amount' => '0',
+            'tax_percent' => '0',
             'paid_amount' => '11',
             'items' => [[
                 'item_id' => $catalog['item_id'],
@@ -626,7 +661,7 @@ describe('store', function () {
             'supplier_id' => $catalog['supplier_id'],
             'store_id' => $catalog['store_id'],
             'discount_amount' => '100',
-            'tax_amount' => '0',
+            'tax_percent' => '0',
             'items' => [[
                 'item_id' => $catalog['item_id'],
                 'quantity' => '1',
@@ -740,7 +775,7 @@ describe('update and delete', function () {
             'store_id' => $catalog['store_id'],
             'invoice_no' => 'RM-EDIT',
             'discount_amount' => '0',
-            'tax_amount' => '0',
+            'tax_percent' => '0',
             'status' => 'Received',
             'items' => [[
                 'id' => $kept->id,
@@ -983,7 +1018,7 @@ describe('payments', function () {
             'supplier_id' => $catalog['supplier_id'],
             'store_id' => $catalog['store_id'],
             'discount_amount' => '0',
-            'tax_amount' => '0',
+            'tax_percent' => '0',
             'items' => [[
                 'item_id' => $catalog['item_id'],
                 'quantity' => '1',
@@ -1057,7 +1092,7 @@ describe('payments', function () {
             'supplier_id' => $catalog['supplier_id'],
             'store_id' => $catalog['store_id'],
             'discount_amount' => '0',
-            'tax_amount' => '0',
+            'tax_percent' => '0',
             'items' => [[
                 'item_id' => $catalog['item_id'],
                 'quantity' => '1',
@@ -1088,7 +1123,7 @@ describe('payments', function () {
             'supplier_id' => $catalog['supplier_id'],
             'store_id' => $catalog['store_id'],
             'discount_amount' => '0',
-            'tax_amount' => '0',
+            'tax_percent' => '0',
             'items' => [[
                 'item_id' => $catalog['item_id'],
                 'quantity' => '1',
@@ -1144,7 +1179,7 @@ describe('payments', function () {
             'store_id' => $catalog['store_id'],
             'invoice_no' => 'RM-PAID',
             'discount_amount' => '0',
-            'tax_amount' => '0',
+            'tax_percent' => '0',
             'items' => [[
                 'item_id' => $catalog['item_id'],
                 'quantity' => '1',
@@ -1160,7 +1195,7 @@ describe('payments', function () {
             'store_id' => $catalog['store_id'],
             'invoice_no' => 'RM-PAID',
             'discount_amount' => '0',
-            'tax_amount' => '0',
+            'tax_percent' => '0',
             'items' => [[
                 'item_id' => $catalog['item_id'],
                 'quantity' => '1',
@@ -1174,7 +1209,7 @@ describe('payments', function () {
             'store_id' => $catalog['store_id'],
             'invoice_no' => 'RM-PAID',
             'discount_amount' => '0',
-            'tax_amount' => '0',
+            'tax_percent' => '0',
             'paid_amount' => '1',
             'items' => [[
                 'item_id' => $catalog['item_id'],

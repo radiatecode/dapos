@@ -23,6 +23,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
     'order_date',
     'subtotal',
     'discount_amount',
+    'tax_percent',
     'tax_amount',
     'grand_total',
     'paid_amount',
@@ -41,6 +42,7 @@ class Purchase extends Model
      */
     protected $attributes = [
         'discount_amount' => 0,
+        'tax_percent' => 0,
         'tax_amount' => 0,
         'paid_amount' => 0,
         'due_amount' => 0,
@@ -62,6 +64,7 @@ class Purchase extends Model
             'order_date' => 'date',
             'subtotal' => 'decimal:4',
             'discount_amount' => 'decimal:4',
+            'tax_percent' => 'decimal:4',
             'tax_amount' => 'decimal:4',
             'grand_total' => 'decimal:4',
             'paid_amount' => 'decimal:4',

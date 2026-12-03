@@ -26,6 +26,7 @@ class PurchaseResource extends JsonResource
             'order_date' => $this->order_date?->toDateString(),
             'subtotal' => $this->subtotal,
             'discount_amount' => $this->discount_amount,
+            'tax_percent' => $this->tax_percent,
             'tax_amount' => $this->tax_amount,
             'grand_total' => $this->grand_total,
             'paid_amount' => $this->paid_amount,
