@@ -21,6 +21,11 @@ return new class extends Migration
     {
         $schema = Schema::connection($this->getConnection());
 
+        // An earlier migration already creates these tables.
+        if ($schema->hasTable('telescope_entries')) {
+            return;
+        }
+
         $schema->create('telescope_entries', function (Blueprint $table) {
             $table->bigIncrements('sequence');
             $table->uuid('uuid');

@@ -58,7 +58,7 @@ class StoreSalePaymentRequest extends FormRequest
         $validated = $this->validated();
 
         return new SalePaymentDTO(
-            paymentMethod: (int) $validated['payment_method'],
+            paymentMethod: (int) $validated['payment_method_id'],
             receivedAmount: $validated['received_amount'],
             referenceNumber: $validated['reference_number'] ?? null,
             orderAmount: $validated['order_amount'],

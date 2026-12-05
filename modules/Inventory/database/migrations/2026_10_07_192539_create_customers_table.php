@@ -16,7 +16,7 @@ return new class extends Migration
             $table->foreignId('tenant_id')->constrained()->restrictOnDelete();
             $table->string('name');
             $table->string('phone', 50);
-            $table->string('email');
+            $table->string('email')->nullable();
             $table->text('address')->nullable();
             $table->unsignedBigInteger('created_by')->nullable();
             $table->unsignedBigInteger('updated_by')->nullable();

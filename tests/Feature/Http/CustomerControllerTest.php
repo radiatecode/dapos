@@ -116,8 +116,7 @@ describe('store', function () {
             ->assertUnprocessable()
             ->assertJsonPath('errors.name.0', 'The name field is required.')
             ->assertJsonPath('errors.phone.0', 'The phone field is required.')
-            ->assertJsonPath('errors.email.0', 'The email field is required.')
-            ->assertJsonValidationErrors(['name', 'phone', 'email']);
+            ->assertJsonMissingValidationErrors(['email']);
     });
 
     it('returns 422 when the email is invalid', function () {

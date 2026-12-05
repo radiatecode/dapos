@@ -7,11 +7,13 @@ use DA\Inventory\DTO\Product\BarcodeLabelFilterDTO;
 use DA\Inventory\DTO\Report\MinStockReportFilterDTO;
 use DA\Inventory\Enums\MinStockReportSortColumn;
 use DA\Inventory\Enums\MinStockStatus;
+use DA\Inventory\Models\ProductVariant;
 use DA\Inventory\Services\Decimal;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 
 class ProductVariantQueries extends BaseQueries
 {
@@ -262,6 +264,28 @@ class ProductVariantQueries extends BaseQueries
             MinStockReportSortColumn::MinStockLevel => 'pv.min_stock_level',
             MinStockReportSortColumn::ShortageQuantity => 'shortage_quantity',
         };
+    }
+
+    /**
+     * Exact, case-insensitive match on a variant barcode or SKU in the
+     * current tenant. A barcode match wins when both could match.
+     */
+    public function findByExactCode(string $code): ?ProductVariant
+    {
+        $needle = Str::lower(trim($code));
+
+        if ($needle === '') {
+            return null;
+        }
+
+        return $this->eloquentBuilder()
+            ->where('tenant_id', auth()->user()->tenant_id)
+            ->where(function ($query) use ($needle): void {
+                $query->whereRaw('lower(barcode) = ?', [$needle])
+                    ->orWhereRaw('lower(sku) = ?', [$needle]);
+            })
+            ->orderByRaw('case when lower(barcode) = ? then 0 else 1 end', [$needle])
+            ->first();
     }
 
     /**

@@ -20,7 +20,7 @@ class StoreSupplierRequest extends FormRequest
     {
         return [
             'name' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'email', 'max:255'],
+            'email' => ['nullable', 'email', 'max:255', 'unique:suppliers,email'],
             'phone' => ['required', 'string', 'max:50'],
             'address' => ['required', 'string'],
             'city' => ['nullable', 'string', 'max:255'],

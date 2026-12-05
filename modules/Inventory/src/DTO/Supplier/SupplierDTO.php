@@ -8,9 +8,9 @@ class SupplierDTO extends Data
 {
     public function __construct(
         public string $name,
-        public string $email,
         public string $phone,
         public string $address,
+        public ?string $email,
         public ?string $city,
         public ?string $state,
         public ?string $country,

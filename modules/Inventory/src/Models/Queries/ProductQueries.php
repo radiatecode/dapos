@@ -2,8 +2,14 @@
 
 namespace DA\Inventory\Models\Queries;
 
+use App\Models\Scopes\AllocatedStoreScope;
+use DA\Inventory\Models\InventoryBalance;
 use DA\Inventory\Models\Product;
 use DA\Inventory\Models\ProductVariant;
+use DA\Inventory\Models\PurchaseOrderItem;
+use DA\Inventory\Models\PurchaseReturnItem;
+use DA\Inventory\Models\SaleItem;
+use DA\Inventory\Models\StockAdjustment;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\Relation;
@@ -46,6 +52,45 @@ class ProductQueries extends BaseQueries
             'active_count' => (int) ($row?->active_count ?? 0),
             'inactive_count' => (int) ($row?->inactive_count ?? 0),
         ];
+    }
+
+    /**
+     * Why this product cannot be deleted, or null when deletion is allowed.
+     *
+     * Stock on hand in any store, and any sale, purchase, adjustment or
+     * return line, block the delete. The store-allocation scope is removed
+     * so a user limited to one store cannot delete stock held elsewhere.
+     */
+    public function deletionBlockReason(Product $product): ?string
+    {
+        $variantIds = $product->variants()->withTrashed()->pluck('id');
+
+        if ($variantIds->isEmpty()) {
+            return null;
+        }
+
+        $hasStock = InventoryBalance::query()
+            ->withoutGlobalScope(AllocatedStoreScope::class)
+            ->whereIn('product_variant_id', $variantIds)
+            ->where('quantity', '!=', 0)
+            ->exists();
+
+        if ($hasStock) {
+            return 'This product still has stock and cannot be deleted.';
+        }
+
+        foreach ([SaleItem::class, PurchaseOrderItem::class, StockAdjustment::class, PurchaseReturnItem::class] as $model) {
+            $used = $model::query()
+                ->withoutGlobalScope(AllocatedStoreScope::class)
+                ->whereIn('product_variant_id', $variantIds)
+                ->exists();
+
+            if ($used) {
+                return 'This product is used in sales, purchases, adjustments or returns and cannot be deleted.';
+            }
+        }
+
+        return null;
     }
 
     public function findForDetail(int $id, ?int $storeId = null): Product

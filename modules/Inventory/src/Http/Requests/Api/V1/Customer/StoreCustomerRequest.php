@@ -21,7 +21,7 @@ class StoreCustomerRequest extends FormRequest
         return [
             'name' => ['required', 'string', 'max:255'],
             'phone' => ['required', 'string', 'max:50'],
-            'email' => ['required', 'email', 'max:255'],
+            'email' => ['nullable', 'email', 'max:255', 'unique:customers,email'],
             'address' => ['nullable', 'string'],
         ];
     }
@@ -34,7 +34,6 @@ class StoreCustomerRequest extends FormRequest
         return [
             'name.required' => 'The name field is required.',
             'phone.required' => 'The phone field is required.',
-            'email.required' => 'The email field is required.',
             'email.email' => 'The email field must be a valid email address.',
         ];
     }
@@ -67,7 +66,7 @@ class StoreCustomerRequest extends FormRequest
         return new CustomerDTO(
             name: $data['name'],
             phone: $data['phone'],
-            email: $data['email'],
+            email: $data['email'] ?? null,
             address: $data['address'] ?? null,
         );
     }

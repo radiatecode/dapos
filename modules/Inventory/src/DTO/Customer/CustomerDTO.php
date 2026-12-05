@@ -9,7 +9,7 @@ class CustomerDTO extends Data
     public function __construct(
         public string $name,
         public string $phone,
-        public string $email,
+        public ?string $email,
         public ?string $address,
     ) {}
 }

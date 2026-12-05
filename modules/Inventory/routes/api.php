@@ -25,6 +25,7 @@ use DA\Inventory\Http\Controllers\Api\V1\InventoryController;
 use DA\Inventory\Http\Controllers\Api\V1\InventoryLayerController;
 use DA\Inventory\Http\Controllers\Api\V1\ItemController;
 use DA\Inventory\Http\Controllers\Api\V1\MinStockReportController;
+use DA\Inventory\Http\Controllers\Api\V1\MobileProductController;
 use DA\Inventory\Http\Controllers\Api\V1\ProductBatchController;
 use DA\Inventory\Http\Controllers\Api\V1\ProductController;
 use DA\Inventory\Http\Controllers\Api\V1\ProfitReportController;
@@ -135,6 +136,13 @@ Route::prefix('v1')->name('api.v1.')->middleware(['auth:sanctum'])->group(functi
         Route::put('products/{id}', [ProductController::class, 'update'])
             ->middleware('permission:products.update')
             ->name('products.update');
+
+        Route::post('mobile/products/delete', [MobileProductController::class, 'destroy'])
+            ->middleware('permission:products.delete')
+            ->name('mobile.products.delete');
+        Route::get('mobile/products/by-barcode/{code}', [MobileProductController::class, 'showByBarcode'])
+            ->middleware('permission:products.view')
+            ->name('mobile.products.by-barcode');
 
         Route::get('barcode-labels/variants', [BarcodeLabelController::class, 'index'])
             ->middleware('permission:'.Permission::BarcodesPrint->value)
