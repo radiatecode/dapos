@@ -6,6 +6,7 @@ use DA\Admin\Models\Tenant;
 use DA\Inventory\DTO\Report\TopSalesReportExportDTO;
 use DA\Inventory\DTO\Report\TopSalesReportFilterDTO;
 use DA\Inventory\Models\Brand;
+use DA\Inventory\Models\Category;
 use DA\Inventory\Models\CurrencySetting;
 use DA\Inventory\Models\SaleItem;
 use DA\Inventory\Models\Store;
@@ -41,6 +42,14 @@ class PrepareTopSalesReportExport
             'Store' => $this->nameOrAll(Store::queries()->nameForAuthenticatedTenant(...), $filters->storeId, 'All stores'),
             'Brand' => $this->nameOrAll(Brand::queries()->nameForAuthenticatedTenant(...), $filters->brandId, 'All brands'),
         ];
+
+        if ($filters->categoryId !== null) {
+            $labels['Category'] = $this->nameOrAll(
+                Category::queries()->nameForAuthenticatedTenant(...),
+                $filters->categoryId,
+                'All categories',
+            );
+        }
 
         if ($filters->search !== null && $filters->search !== '') {
             $labels['Search'] = $filters->search;

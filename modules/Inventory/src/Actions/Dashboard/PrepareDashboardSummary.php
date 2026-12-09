@@ -20,9 +20,9 @@ class PrepareDashboardSummary
      *
      * @return array{
      *     period: array{today: string, current_month_start: string, previous_month_start: string, previous_month_end: string, days_elapsed: int},
-     *     sales: array{total: string, today: string, current_month: string, previous_month: string, current_month_daily_average: string, current_month_change: array{change_amount: string, change_percentage: string|null, trend: string}},
+     *     sales: array{total: string, today: string, today_items: int, today_quantity: string, current_month: string, current_month_quantity: string, previous_month: string, current_month_daily_average: string, current_month_change: array{change_amount: string, change_percentage: string|null, trend: string}},
      *     purchases: array{total: string, today: string, current_month: string},
-     *     profit: array{current_month: string, previous_month: string, current_month_change: array{change_amount: string, change_percentage: string|null, trend: string}},
+     *     profit: array{today: string, current_month: string, previous_month: string, current_month_change: array{change_amount: string, change_percentage: string|null, trend: string}},
      *     payments: array{total_paid: string, total_due: string},
      *     stock: array{current_value: string}
      * }
@@ -33,6 +33,7 @@ class PrepareDashboardSummary
         $currentMonthStart = $today->startOfMonth();
 
         $sales = Sale::queries()->dashboardTotals($today);
+        $lines = SaleItem::queries()->dashboardLineTotals($today);
         $purchases = Purchase::queries()->dashboardReceivedTotals($today);
         $profit = SaleItem::queries()->grossProfitForCurrentAndPreviousMonth($today);
         $stock = InventoryBalance::queries()->currentStockValueReportTotals($this->allStockFilter());
@@ -48,7 +49,10 @@ class PrepareDashboardSummary
             'sales' => [
                 'total' => $sales['total_amount'],
                 'today' => $sales['today_amount'],
+                'today_items' => $lines['today_items'],
+                'today_quantity' => $lines['today_quantity'],
                 'current_month' => $sales['current_month_amount'],
+                'current_month_quantity' => $lines['current_month_quantity'],
                 'previous_month' => $sales['previous_month_amount'],
                 'current_month_daily_average' => $this->dashboard->dailyAverage($sales['current_month_amount'], $today->day),
                 'current_month_change' => $this->dashboard->compareWithPrevious(
@@ -62,6 +66,7 @@ class PrepareDashboardSummary
                 'current_month' => $purchases['current_month_amount'],
             ],
             'profit' => [
+                'today' => $lines['today_profit'],
                 'current_month' => $profit['current_month'],
                 'previous_month' => $profit['previous_month'],
                 'current_month_change' => $this->dashboard->compareWithPrevious(

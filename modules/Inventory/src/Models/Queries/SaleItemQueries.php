@@ -111,7 +111,9 @@ class SaleItemQueries extends BaseQueries
     {
         $paginator = $this->topSalesGroupedByVariant($filters)->paginate(
             $perPage,
-            total: fn (): int => $this->countSoldProducts($this->completedSaleLines($filters, withInvoiceShare: false)),
+            total: fn (): int => $this->countSoldProducts(
+                $this->joinCategory($this->completedSaleLines($filters, withInvoiceShare: false), $filters),
+            ),
         );
 
         $this->assignRanks(
@@ -139,7 +141,7 @@ class SaleItemQueries extends BaseQueries
      */
     public function topSalesTotals(TopSalesReportFilterDTO $filters): array
     {
-        $row = $this->completedSaleLines($filters)
+        $row = $this->joinCategory($this->completedSaleLines($filters), $filters)
             ->selectRaw(
                 'COUNT(DISTINCT lines.product_variant_id) as total_products, '
                 .self::SOLD_QUANTITY_EXPRESSION.' as sold_quantity, '
@@ -254,6 +256,58 @@ class SaleItemQueries extends BaseQueries
         ];
     }
 
+    /**
+     * Today's profit uses the same gross-profit formula as the profit report.
+     * Items are sale lines. Quantity is the units on those lines.
+     *
+     * @return array{today_profit: string, today_items: int, today_quantity: string, current_month_quantity: string}
+     */
+    public function dashboardLineTotals(CarbonImmutable $today): array
+    {
+        $tenantId = auth()->user()->tenant_id;
+        $currentMonthStart = $today->startOfMonth();
+        $todayStart = $today->toDateString();
+        $tomorrow = $today->addDay()->toDateString();
+
+        $lines = DB::table('sale_items', 'si')
+            ->join('sales as s', 's.id', '=', 'si.sale_id')
+            ->where('s.tenant_id', $tenantId)
+            ->where('si.tenant_id', $tenantId)
+            ->where('s.status', SaleStatus::Completed->value)
+            ->when(AllocatedStores::ids() !== null, function (Builder $query): void {
+                AllocatedStores::constrain($query, 's.store_id');
+            })
+            ->where('s.sale_date', '>=', $currentMonthStart->toDateString())
+            ->where('s.sale_date', '<', $currentMonthStart->addMonth()->toDateString())
+            ->select([
+                'si.quantity',
+                'si.total',
+                'si.tax_amount',
+                'si.cogs',
+                's.grand_total',
+                's.sale_date',
+            ])
+            ->selectRaw('SUM(si.total) OVER (PARTITION BY si.sale_id) as sale_lines_total');
+
+        $row = DB::query()
+            ->fromSub($lines, 'lines')
+            ->selectRaw(
+                'COALESCE(SUM(CASE WHEN lines.sale_date >= ? AND lines.sale_date < ? THEN 1 ELSE 0 END), 0) as today_items,
+                ROUND(COALESCE(SUM(CASE WHEN lines.sale_date >= ? AND lines.sale_date < ? THEN lines.quantity ELSE 0 END), 0), 4) as today_quantity,
+                ROUND(COALESCE(SUM(lines.quantity), 0), 4) as current_month_quantity,
+                ROUND(COALESCE(SUM(CASE WHEN lines.sale_date >= ? AND lines.sale_date < ? THEN (lines.total - lines.tax_amount) * lines.grand_total / NULLIF(lines.sale_lines_total, 0) - lines.cogs ELSE 0 END), 0), 4) as today_profit',
+                [$todayStart, $tomorrow, $todayStart, $tomorrow, $todayStart, $tomorrow],
+            )
+            ->first();
+
+        return [
+            'today_profit' => Decimal::normalize($row?->today_profit ?? 0),
+            'today_items' => (int) ($row?->today_items ?? 0),
+            'today_quantity' => Decimal::normalize($row?->today_quantity ?? 0),
+            'current_month_quantity' => Decimal::normalize($row?->current_month_quantity ?? 0),
+        ];
+    }
+
     private function salesReportGroupedByVariant(SalesReportFilterDTO $filters): Builder
     {
         return $this->joinCategory($this->completedSaleLines($filters), $filters)
@@ -266,10 +320,10 @@ class SaleItemQueries extends BaseQueries
 
     private function topSalesGroupedByVariant(TopSalesReportFilterDTO $filters): Builder
     {
-        $query = $this->completedSaleLines($filters)
-            ->select($this->productSalesColumns(includeCategory: false))
+        $query = $this->joinCategory($this->completedSaleLines($filters), $filters)
+            ->select($this->productSalesColumns())
             ->selectRaw(self::SOLD_QUANTITY_EXPRESSION.' as sold_quantity, '.self::SOLD_AMOUNT_EXPRESSION.' as sold_amount')
-            ->groupBy($this->productSalesGroupColumns(includeCategory: false))
+            ->groupBy($this->productSalesGroupColumns())
             ->orderBy($this->topSalesSortColumn($filters->sortBy), $filters->sortDirection);
 
         if ($filters->sortBy !== TopSalesReportSortColumn::SoldQuantity) {
@@ -300,6 +354,33 @@ class SaleItemQueries extends BaseQueries
     private function countSoldProducts(Builder $lines): int
     {
         return $lines->distinct()->count('lines.product_variant_id');
+    }
+
+    /**
+     * Line totals grouped by category for completed sales. A product with no
+     * category comes back with a null name.
+     *
+     * @return Collection<int, object{category_name: string|null, amount: string|float}>
+     */
+    public function categoryAmounts(string $dateFrom, string $dateTo): Collection
+    {
+        $filters = new SalesReportFilterDTO(
+            dateFrom: $dateFrom,
+            dateTo: $dateTo,
+            storeId: null,
+            categoryId: null,
+            brandId: null,
+            search: null,
+            sortBy: SalesReportSortColumn::SoldAmount,
+            sortDirection: 'desc',
+        );
+
+        return $this->joinCategory($this->completedSaleLines($filters), $filters)
+            ->selectRaw('c.name as category_name')
+            ->selectRaw('ROUND(COALESCE(SUM(lines.total), 0), 4) as amount')
+            ->groupBy('c.id', 'c.name')
+            ->orderByDesc('amount')
+            ->get();
     }
 
     /**
@@ -374,8 +455,10 @@ class SaleItemQueries extends BaseQueries
      * Category stays on the sales report. The join is applied after the invoice
      * window so a parent-category filter still uses the full invoice line total.
      */
-    private function joinCategory(Builder $query, SalesReportFilterDTO|ProfitReportFilterDTO $filters): Builder
-    {
+    private function joinCategory(
+        Builder $query,
+        SalesReportFilterDTO|ProfitReportFilterDTO|TopSalesReportFilterDTO $filters,
+    ): Builder {
         return $query
             ->leftJoin('categories as c', 'c.id', '=', 'p.category_id')
             ->when($filters->categoryId !== null, function (Builder $query) use ($filters): void {

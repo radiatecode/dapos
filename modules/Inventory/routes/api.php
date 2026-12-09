@@ -40,6 +40,7 @@ use DA\Inventory\Http\Controllers\Api\V1\SaleController;
 use DA\Inventory\Http\Controllers\Api\V1\SalesInvoiceReportController;
 use DA\Inventory\Http\Controllers\Api\V1\SalesQuantityReportController;
 use DA\Inventory\Http\Controllers\Api\V1\SalesReportController;
+use DA\Inventory\Http\Controllers\Api\V1\SalesSummaryController;
 use DA\Inventory\Http\Controllers\Api\V1\StockAdjustmentController;
 use DA\Inventory\Http\Controllers\Api\V1\StockMovementController;
 use DA\Inventory\Http\Controllers\Api\V1\StockTransferController;
@@ -400,6 +401,10 @@ Route::prefix('v1')->name('api.v1.')->middleware(['auth:sanctum'])->group(functi
             Route::get('sales-trend', [DashboardController::class, 'salesTrend'])->name('sales-trend');
             Route::get('quick-sales-today', [DashboardController::class, 'quickSalesToday'])->name('quick-sales-today');
         });
+
+    Route::get('reports/sales-summary', [SalesSummaryController::class, 'show'])
+        ->name('reports.sales-summary.show')
+        ->middleware(['permission:'.Permission::SalesReportsView->value, 'feature:sales_report']);
 
     Route::prefix('reports/sales')
         ->name('reports.sales.')

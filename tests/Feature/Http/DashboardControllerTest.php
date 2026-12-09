@@ -98,7 +98,10 @@ describe('with recorded activity', function () {
                 'sales' => [
                     'total' => '540.0000',
                     'today' => '100.0000',
+                    'today_items' => 1,
+                    'today_quantity' => '1.0000',
                     'current_month' => '340.0000',
+                    'current_month_quantity' => '3.0000',
                     'previous_month' => '150.0000',
                     'current_month_daily_average' => '22.6666',
                     'current_month_change' => [
@@ -113,6 +116,7 @@ describe('with recorded activity', function () {
                     'current_month' => '100.0000',
                 ],
                 'profit' => [
+                    'today' => '30.0000',
                     'current_month' => '120.0000',
                     'previous_month' => '50.0000',
                     'current_month_change' => [
@@ -184,7 +188,10 @@ describe('month comparison', function () {
                 'change_amount' => '-90.0000',
                 'change_percentage' => '-90.0000',
                 'trend' => 'down',
-            ]);
+            ])
+            ->assertJsonPath('data.profit.today', '0.0000')
+            ->assertJsonPath('data.sales.today_quantity', '0.0000')
+            ->assertJsonPath('data.sales.current_month_quantity', '1.0000');
     });
 
     it('leaves the percentage empty when there is nothing to compare against', function () {
@@ -193,6 +200,8 @@ describe('month comparison', function () {
         $this->getJson('/api/v1/dashboard/summary')
             ->assertOk()
             ->assertJsonPath('data.sales.total', '0.0000')
+            ->assertJsonPath('data.sales.today_items', 0)
+            ->assertJsonPath('data.profit.today', '0.0000')
             ->assertJsonPath('data.stock.current_value', '0.0000')
             ->assertJsonPath('data.profit.current_month_change', [
                 'change_amount' => '0.0000',

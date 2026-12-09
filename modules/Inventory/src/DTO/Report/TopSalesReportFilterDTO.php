@@ -12,6 +12,7 @@ class TopSalesReportFilterDTO extends Data
         public ?string $dateTo,
         public ?int $storeId,
         public ?int $brandId,
+        public ?int $categoryId,
         public ?string $search,
         public TopSalesReportSortColumn $sortBy,
         public string $sortDirection,

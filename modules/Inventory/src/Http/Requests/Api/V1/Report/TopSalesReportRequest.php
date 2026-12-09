@@ -27,6 +27,7 @@ class TopSalesReportRequest extends FormRequest
             'date_to' => ['nullable', 'date', Rule::when($this->filled('date_from'), ['after_or_equal:date_from'])],
             'store_id' => ['nullable', 'integer', 'min:1'],
             'brand_id' => ['nullable', 'integer', 'min:1'],
+            'category_id' => ['nullable', 'integer', 'min:1'],
             'search' => ['nullable', 'string', 'max:100'],
             'sort_col' => ['nullable', Rule::enum(TopSalesReportSortColumn::class)],
             'sort_by' => ['nullable', Rule::in(['asc', 'desc'])],
@@ -54,6 +55,7 @@ class TopSalesReportRequest extends FormRequest
             dateTo: isset($validated['date_to']) ? Carbon::parse($validated['date_to'])->toDateString() : null,
             storeId: isset($validated['store_id']) ? (int) $validated['store_id'] : null,
             brandId: isset($validated['brand_id']) ? (int) $validated['brand_id'] : null,
+            categoryId: isset($validated['category_id']) ? (int) $validated['category_id'] : null,
             search: isset($validated['search']) ? trim($validated['search']) : null,
             sortBy: isset($validated['sort_col'])
                 ? TopSalesReportSortColumn::from($validated['sort_col'])

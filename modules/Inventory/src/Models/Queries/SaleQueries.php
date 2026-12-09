@@ -154,6 +154,32 @@ class SaleQueries extends BaseQueries
     }
 
     /**
+     * Days without a completed sale are not returned.
+     *
+     * @return Collection<int, object{sale_date: string, invoice_count: int, sales_amount: string, tax_amount: string}>
+     */
+    public function completedDailyFigures(CarbonImmutable $dateFrom, CarbonImmutable $dateTo): Collection
+    {
+        return $this->completedBetween($dateFrom, $dateTo)
+            ->select('sale_date')
+            ->selectRaw(
+                'COUNT(*) as invoice_count,
+                COALESCE(SUM(grand_total), 0) as sales_amount,
+                COALESCE(SUM(tax_amount), 0) as tax_amount',
+            )
+            ->groupBy('sale_date')
+            ->toBase()
+            ->get();
+    }
+
+    public function completedRevenueBetween(CarbonImmutable $dateFrom, CarbonImmutable $dateTo): string
+    {
+        return Decimal::normalize(
+            $this->completedBetween($dateFrom, $dateTo)->sum('grand_total'),
+        );
+    }
+
+    /**
      * @return Collection<int, Sale>
      */
     public function invoiceReportRows(
@@ -270,6 +296,17 @@ class SaleQueries extends BaseQueries
                 auth()->user()->hasPermission(Permission::OnlyCreatorUpdate->value),
                 fn (Builder $query) => $query->where('cashier_id', auth()->user()->id)
             );
+    }
+
+    /**
+     * @return Builder<Sale>
+     */
+    private function completedBetween(CarbonImmutable $dateFrom, CarbonImmutable $dateTo): Builder
+    {
+        return $this->forAuthenticatedTenant()
+            ->where('status', SaleStatus::Completed)
+            ->where('sale_date', '>=', $dateFrom->toDateString())
+            ->where('sale_date', '<', $dateTo->addDay()->toDateString());
     }
 
     /**

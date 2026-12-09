@@ -14,6 +14,7 @@ use Illuminate\Http\Resources\Json\JsonResource;
  *     product_name: string,
  *     variant_name: string|null,
  *     brand_name: string|null,
+ *     category_name: string|null,
  *     sold_quantity: string|float,
  *     sold_amount: string|float
  * } $resource
@@ -32,6 +33,7 @@ class TopSalesReportResource extends JsonResource
             'product_name' => $this->resource->product_name,
             'variant_name' => $this->resource->variant_name,
             'brand_name' => $this->resource->brand_name,
+            'category_name' => $this->resource->category_name,
             'sold_quantity' => Decimal::normalize($this->resource->sold_quantity),
             'sold_amount' => Decimal::normalize($this->resource->sold_amount),
         ];

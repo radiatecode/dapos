@@ -146,6 +146,7 @@ describe('with recorded sales', function () {
                     'product_name' => 'Water',
                     'variant_name' => null,
                     'brand_name' => 'Pure',
+                    'category_name' => 'Water',
                     'sold_quantity' => '10.0000',
                     'sold_amount' => '5.0000',
                 ])
@@ -156,6 +157,7 @@ describe('with recorded sales', function () {
                     'product_name' => 'Cola',
                     'variant_name' => null,
                     'brand_name' => 'Acme',
+                    'category_name' => 'Soda',
                     'sold_quantity' => '3.0000',
                     'sold_amount' => '28.0000',
                 ])
@@ -172,6 +174,14 @@ describe('with recorded sales', function () {
                 ->assertJsonPath('meta.total', 1)
                 ->assertJsonPath('data.0.sku', 'COLA-1')
                 ->assertJsonPath('data.0.sold_amount', '28.0000');
+        });
+
+        it('includes a child category when the parent category is selected', function () {
+            $this->getJson('/api/v1/reports/top-sales?category_id='.$this->parentCategory->id)
+                ->assertOk()
+                ->assertJsonCount(1, 'data')
+                ->assertJsonPath('data.0.sku', 'COLA-1')
+                ->assertJsonPath('data.0.category_name', 'Soda');
         });
 
         it('narrows the report by store, date range, and search', function (array $query) {
