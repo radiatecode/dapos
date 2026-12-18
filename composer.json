@@ -44,7 +44,10 @@
             "DA\\Inventory\\Database\\Factories\\": "modules/Inventory/database/factories/",
             "DA\\Inventory\\Database\\Seeders\\": "modules/Inventory/database/seeders/",
             "DA\\Expense\\": "modules/Expense/src",
-            "DA\\Expense\\Database\\Factories\\": "modules/Expense/database/factories/"
+            "DA\\Expense\\Database\\Factories\\": "modules/Expense/database/factories/",
+            "DA\\HR\\": "modules/HR/src",
+            "DA\\HR\\Database\\Factories\\": "modules/HR/database/factories/",
+            "DA\\HR\\Database\\Seeders\\": "modules/HR/database/seeders/"
         },
         "files": [
             "bootstrap/helpers.php"

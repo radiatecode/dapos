@@ -1,0 +1,25 @@
+{
+    "name": "da/hr",
+    "license": "MIT",
+    "authors": [
+        {
+            "name": "Nur Alam",
+            "email": "nurmamun@monicotechnologies.com"
+        }
+    ],
+    "autoload": {
+        "psr-4": {
+            "DA\\HR\\": "src/",
+            "DA\\HR\\Database\\Factories\\": "database/factories/"
+        }
+    },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "DA\\HR\\Providers\\HRServiceProvider"
+            ],
+            "aliases": {}
+        }
+    },
+    "minimum-stability": "dev"
+}

@@ -6,11 +6,14 @@ use App\Models\Concerns\HasPermissions;
 use App\Models\Concerns\ScopedToCurrentTenant;
 use App\Models\Queries\UserQueries;
 use App\Models\Scopes\AllocatedStoreScope;
+use DA\HR\Models\OrgEmployee;
+use DA\HR\Models\StaffSalary;
 use DA\Inventory\Models\Store;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
@@ -20,7 +23,7 @@ use Laravel\Sanctum\HasApiTokens;
  * the current TenantContext when it is set. Auth and platform operations
  * run without context and therefore see every user.
  */
-#[Fillable(['name', 'email', 'password', 'photo'])]
+#[Fillable(['name', 'email', 'password', 'photo', 'phone', 'address', 'city', 'state', 'zip', 'country'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
 {
@@ -67,5 +70,21 @@ class User extends Authenticatable
         $relation->getQuery()->withoutGlobalScope(AllocatedStoreScope::class);
 
         return $relation;
+    }
+
+    /**
+     * @return HasOne<OrgEmployee, $this>
+     */
+    public function orgEmployee(): HasOne
+    {
+        return $this->hasOne(OrgEmployee::class);
+    }
+
+    /**
+     * @return HasOne<StaffSalary, $this>
+     */
+    public function staffSalary(): HasOne
+    {
+        return $this->hasOne(StaffSalary::class);
     }
 }

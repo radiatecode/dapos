@@ -113,6 +113,8 @@ enum Permission: string
     case ExpensesReportsView = 'expenses.reports.view';
     case PurchasesReportsView = 'purchases.reports.view';
     case RawPurchasesReportsView = 'raw-purchases.reports.view';
+    case SupplierPurchasesReportsView = 'supplier-purchases.reports.view';
+    case SupplierRawPurchasesReportsView = 'supplier-raw-purchases.reports.view';
 
     case SettingsView = 'settings.view';
     case SettingsUpdate = 'settings.update';
@@ -142,6 +144,25 @@ enum Permission: string
     case ExpensesUpdate = 'expenses.update';
     case ExpensesDelete = 'expenses.delete';
     case ExpensesApprove = 'expenses.approve';
+
+    case DepartmentsView = 'departments.view';
+    case DepartmentsCreate = 'departments.create';
+    case DepartmentsUpdate = 'departments.update';
+    case DepartmentsDelete = 'departments.delete';
+
+    case DesignationsView = 'designations.view';
+    case DesignationsCreate = 'designations.create';
+    case DesignationsUpdate = 'designations.update';
+    case DesignationsDelete = 'designations.delete';
+
+    case EmployeesView = 'employees.view';
+    case EmployeesUpdate = 'employees.update';
+
+    case SalariesView = 'salaries.view';
+    case SalariesCreate = 'salaries.create';
+    case SalariesUpdate = 'salaries.update';
+    case SalariesDelete = 'salaries.delete';
+    case SalariesReportsView = 'salaries.reports.view';
 
     case OnlyCreatorUpdate = 'only-creator.update';
     case OnlyCreatorDelete = 'only-creator.delete';
@@ -237,6 +258,8 @@ enum Permission: string
             self::ExpensesReportsView => 'View expense reports',
             self::PurchasesReportsView => 'View purchase reports',
             self::RawPurchasesReportsView => 'View raw purchase reports',
+            self::SupplierPurchasesReportsView => 'View supplier purchase reports',
+            self::SupplierRawPurchasesReportsView => 'View supplier raw purchase reports',
             self::SettingsView => 'View settings',
             self::SettingsUpdate => 'Update settings',
             self::UsersView => 'View users',
@@ -260,6 +283,21 @@ enum Permission: string
             self::ExpensesUpdate => 'Update expenses',
             self::ExpensesDelete => 'Delete expenses',
             self::ExpensesApprove => 'Approve or reject expenses',
+            self::DepartmentsView => 'View departments',
+            self::DepartmentsCreate => 'Create departments',
+            self::DepartmentsUpdate => 'Update departments',
+            self::DepartmentsDelete => 'Delete departments',
+            self::DesignationsView => 'View designations',
+            self::DesignationsCreate => 'Create designations',
+            self::DesignationsUpdate => 'Update designations',
+            self::DesignationsDelete => 'Delete designations',
+            self::EmployeesView => 'View employees',
+            self::EmployeesUpdate => 'Update employees',
+            self::SalariesView => 'View salaries',
+            self::SalariesCreate => 'Create salaries',
+            self::SalariesUpdate => 'Update salaries',
+            self::SalariesDelete => 'Delete salaries',
+            self::SalariesReportsView => 'View salary reports',
             self::OnlyCreatorUpdate => 'Only creator can update',
             self::OnlyCreatorDelete => 'Only creator can delete',
             self::OnlyTodayData => 'Only today data',
@@ -292,13 +330,17 @@ enum Permission: string
             self::ReturnsView, self::ReturnsCreate, self::ReturnsUpdate, self::ReturnsDelete,
             self::CashRegisterView, self::CashRegisterManage => 'Sales',
             self::SalesReportsView, self::SalesQuantityReportsView, self::TopSalesReportsView, self::SalesInvoicesReportsView, self::ProfitReportsView, self::MinStockReportsView, self::CurrentStockValueReportsView,
-            self::QuickSalesReportsView, self::ExpensesReportsView, self::PurchasesReportsView, self::RawPurchasesReportsView => 'Reports',
+            self::QuickSalesReportsView, self::ExpensesReportsView, self::PurchasesReportsView, self::RawPurchasesReportsView, self::SupplierPurchasesReportsView, self::SupplierRawPurchasesReportsView, self::SalariesReportsView => 'Reports',
             self::SettingsView, self::SettingsUpdate => 'Settings',
             self::UsersView, self::UsersCreate, self::UsersUpdate, self::UsersDelete,
             self::RolesView, self::RolesCreate, self::RolesUpdate, self::RolesDelete => 'Access',
             self::TaxesView, self::TaxesCreate, self::TaxesUpdate, self::TaxesDelete => 'Taxes',
             self::ExpenseCategoriesView, self::ExpenseCategoriesCreate, self::ExpenseCategoriesUpdate, self::ExpenseCategoriesDelete,
             self::ExpensesView, self::ExpensesCreate, self::ExpensesUpdate, self::ExpensesDelete, self::ExpensesApprove => 'Expenses',
+            self::DepartmentsView, self::DepartmentsCreate, self::DepartmentsUpdate, self::DepartmentsDelete,
+            self::DesignationsView, self::DesignationsCreate, self::DesignationsUpdate, self::DesignationsDelete,
+            self::EmployeesView, self::EmployeesUpdate,
+            self::SalariesView, self::SalariesCreate, self::SalariesUpdate, self::SalariesDelete => 'HR',
             self::OnlyCreatorUpdate, self::OnlyCreatorDelete, self::OnlyTodayData => 'Ownership',
         };
     }
@@ -349,10 +391,17 @@ enum Permission: string
             self::ExpensesReportsView,
             self::PurchasesReportsView,
             self::RawPurchasesReportsView,
+            self::SupplierPurchasesReportsView,
+            self::SupplierRawPurchasesReportsView,
             self::SettingsView,
             self::TaxesView, self::TaxesCreate,
             self::ExpenseCategoriesView, self::ExpenseCategoriesCreate, self::ExpenseCategoriesUpdate,
             self::ExpensesView, self::ExpensesCreate, self::ExpensesUpdate, self::ExpensesApprove,
+            self::DepartmentsView, self::DepartmentsCreate, self::DepartmentsUpdate,
+            self::DesignationsView, self::DesignationsCreate, self::DesignationsUpdate,
+            self::EmployeesView, self::EmployeesUpdate,
+            self::SalariesView, self::SalariesCreate, self::SalariesUpdate,
+            self::SalariesReportsView,
         ];
     }
 

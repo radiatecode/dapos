@@ -173,6 +173,22 @@ class PurchaseQueries extends BaseQueries
         return $this->reportRowsQuery($filters)->get();
     }
 
+    /**
+     * @return LengthAwarePaginator<int, Purchase>
+     */
+    public function paginateSupplierReport(PurchaseReportFilterDTO $filters, int $perPage): LengthAwarePaginator
+    {
+        return $this->supplierReportRowsQuery($filters)->paginate($perPage);
+    }
+
+    /**
+     * @return Collection<int, Purchase>
+     */
+    public function supplierReportRows(PurchaseReportFilterDTO $filters): Collection
+    {
+        return $this->supplierReportRowsQuery($filters)->get();
+    }
+
     public function findForTenant(int $id): Purchase
     {
         return $this->forAuthenticatedTenant()->findOrFail($id);
@@ -254,6 +270,16 @@ class PurchaseQueries extends BaseQueries
     {
         return $this->reportFiltered($filters, true)
             ->with(['supplier', 'store'])
+            ->orderByDesc('order_date')
+            ->orderByDesc('id');
+    }
+
+    /**
+     * @return Builder<Purchase>
+     */
+    private function supplierReportRowsQuery(PurchaseReportFilterDTO $filters): Builder
+    {
+        return $this->reportFiltered($filters, true)
             ->orderByDesc('order_date')
             ->orderByDesc('id');
     }

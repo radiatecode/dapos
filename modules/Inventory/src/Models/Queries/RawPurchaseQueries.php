@@ -140,6 +140,22 @@ class RawPurchaseQueries extends BaseQueries
         return $this->reportRowsQuery($filters)->get();
     }
 
+    /**
+     * @return LengthAwarePaginator<int, RawPurchase>
+     */
+    public function paginateSupplierReport(RawPurchaseReportFilterDTO $filters, int $perPage): LengthAwarePaginator
+    {
+        return $this->supplierReportRowsQuery($filters)->paginate($perPage);
+    }
+
+    /**
+     * @return Collection<int, RawPurchase>
+     */
+    public function supplierReportRows(RawPurchaseReportFilterDTO $filters): Collection
+    {
+        return $this->supplierReportRowsQuery($filters)->get();
+    }
+
     public function findForTenant(int $id): RawPurchase
     {
         /** @var RawPurchase $purchase */
@@ -224,6 +240,17 @@ class RawPurchaseQueries extends BaseQueries
     {
         return $this->reportFiltered($filters, true)
             ->with(['supplier', 'store'])
+            ->withSum('payments as paid_amount', 'amount')
+            ->orderByDesc('purchase_date')
+            ->orderByDesc('id');
+    }
+
+    /**
+     * @return Builder<RawPurchase>
+     */
+    private function supplierReportRowsQuery(RawPurchaseReportFilterDTO $filters): Builder
+    {
+        return $this->reportFiltered($filters, true)
             ->withSum('payments as paid_amount', 'amount')
             ->orderByDesc('purchase_date')
             ->orderByDesc('id');

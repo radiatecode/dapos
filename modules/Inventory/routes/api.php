@@ -46,6 +46,8 @@ use DA\Inventory\Http\Controllers\Api\V1\StockMovementController;
 use DA\Inventory\Http\Controllers\Api\V1\StockTransferController;
 use DA\Inventory\Http\Controllers\Api\V1\StoreController;
 use DA\Inventory\Http\Controllers\Api\V1\SupplierController;
+use DA\Inventory\Http\Controllers\Api\V1\SupplierPurchaseReportController;
+use DA\Inventory\Http\Controllers\Api\V1\SupplierRawPurchaseReportController;
 use DA\Inventory\Http\Controllers\Api\V1\TaxController;
 use DA\Inventory\Http\Controllers\Api\V1\TaxSettingController;
 use DA\Inventory\Http\Controllers\Api\V1\TopSalesReportController;
@@ -454,6 +456,26 @@ Route::prefix('v1')->name('api.v1.')->middleware(['auth:sanctum'])->group(functi
             Route::get('summary', [RawPurchaseReportController::class, 'summary'])->name('summary');
             Route::get('export/pdf', [RawPurchaseReportController::class, 'exportPdf'])->name('export.pdf');
             Route::get('export/excel', [RawPurchaseReportController::class, 'exportExcel'])->name('export.excel');
+        });
+
+    Route::prefix('reports/supplier-purchases')
+        ->name('reports.supplier-purchases.')
+        ->middleware(['permission:'.Permission::SupplierPurchasesReportsView->value, 'feature:supplier_purchase_report'])
+        ->group(function (): void {
+            Route::get('/', [SupplierPurchaseReportController::class, 'index'])->name('index');
+            Route::get('summary', [SupplierPurchaseReportController::class, 'summary'])->name('summary');
+            Route::get('export/pdf', [SupplierPurchaseReportController::class, 'exportPdf'])->name('export.pdf');
+            Route::get('export/excel', [SupplierPurchaseReportController::class, 'exportExcel'])->name('export.excel');
+        });
+
+    Route::prefix('reports/supplier-raw-purchases')
+        ->name('reports.supplier-raw-purchases.')
+        ->middleware(['permission:'.Permission::SupplierRawPurchasesReportsView->value, 'feature:supplier_raw_purchase_report'])
+        ->group(function (): void {
+            Route::get('/', [SupplierRawPurchaseReportController::class, 'index'])->name('index');
+            Route::get('summary', [SupplierRawPurchaseReportController::class, 'summary'])->name('summary');
+            Route::get('export/pdf', [SupplierRawPurchaseReportController::class, 'exportPdf'])->name('export.pdf');
+            Route::get('export/excel', [SupplierRawPurchaseReportController::class, 'exportExcel'])->name('export.excel');
         });
 
     Route::prefix('reports/sales-invoices')

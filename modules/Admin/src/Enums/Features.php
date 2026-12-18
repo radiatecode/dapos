@@ -17,6 +17,7 @@ enum Features: string
     case RAW_PURCHASES = 'raw_purchases';
     case PURCHASE_RETURNS = 'purchase_returns';
     case EXPENSES = 'expenses';
+    case HR = 'hr';
     case CUSTOMERS = 'customers';
     case PRODUCT_VARIANTS = 'product_variants';
     case ITEMS = 'items';
@@ -35,8 +36,11 @@ enum Features: string
     case LOW_STOCK_REPORT = 'low_stock_report';
     case CURRENT_STOCK_REPORT = 'current_stock_report';
     case EXPENSE_REPORT = 'expense_report';
+    case SALARY_REPORT = 'salary_report';
     case PURCHASE_REPORT = 'purchase_report';
     case RAW_PURCHASE_REPORT = 'raw_purchase_report';
+    case SUPPLIER_PURCHASE_REPORT = 'supplier_purchase_report';
+    case SUPPLIER_RAW_PURCHASE_REPORT = 'supplier_raw_purchase_report';
 
     // limit type features
     case STORES = 'stores';
@@ -60,6 +64,7 @@ enum Features: string
             self::RAW_PURCHASES => 'Raw Material Purchases',
             self::PURCHASE_RETURNS => 'Purchase Return',
             self::EXPENSES => 'Expenses',
+            self::HR => 'HR',
             self::CUSTOMERS => 'Customers',
             self::PRODUCT_VARIANTS => 'Product Variants',
             self::ITEMS => 'Items',
@@ -76,8 +81,11 @@ enum Features: string
             self::LOW_STOCK_REPORT => 'Low Stock (Reports)',
             self::CURRENT_STOCK_REPORT => 'Current Stock (Reports)',
             self::EXPENSE_REPORT => 'Expense (Reports)',
+            self::SALARY_REPORT => 'Salary (Reports)',
             self::PURCHASE_REPORT => 'Purchase (Reports)',
             self::RAW_PURCHASE_REPORT => 'Raw Purchase (Reports)',
+            self::SUPPLIER_PURCHASE_REPORT => 'Supplier Purchase (Reports)',
+            self::SUPPLIER_RAW_PURCHASE_REPORT => 'Supplier Raw Purchase (Reports)',
 
             // limit type features
             self::STORES => 'Stores',
@@ -91,7 +99,7 @@ enum Features: string
     public function type(): string
     {
         return match ($this) {
-            self::SALES_REPORT, self::SALES_QUANTITY_REPORT, self::SALES_INVOICE_REPORT, self::QUICK_SALE_REPORT, self::TOP_SALE_REPORT, self::PROFIT_REPORT, self::LOW_STOCK_REPORT, self::CURRENT_STOCK_REPORT, self::EXPENSE_REPORT, self::PURCHASE_REPORT, self::RAW_PURCHASE_REPORT => 'report',
+            self::SALES_REPORT, self::SALES_QUANTITY_REPORT, self::SALES_INVOICE_REPORT, self::QUICK_SALE_REPORT, self::TOP_SALE_REPORT, self::PROFIT_REPORT, self::LOW_STOCK_REPORT, self::CURRENT_STOCK_REPORT, self::EXPENSE_REPORT, self::SALARY_REPORT, self::PURCHASE_REPORT, self::RAW_PURCHASE_REPORT, self::SUPPLIER_PURCHASE_REPORT, self::SUPPLIER_RAW_PURCHASE_REPORT => 'report',
             self::STORES, self::PRODUCTS, self::USERS, self::ROLES, self::ADMIN_ROLE => 'limit',
             default => 'boolean',
         };
@@ -139,6 +147,7 @@ enum Features: string
             self::RAW_PURCHASES,
             self::PURCHASE_RETURNS,
             self::EXPENSES,
+            self::HR,
             self::CUSTOMERS,
             self::PRODUCT_VARIANTS,
             self::ITEMS,
@@ -161,8 +170,11 @@ enum Features: string
             self::LOW_STOCK_REPORT,
             self::CURRENT_STOCK_REPORT,
             self::EXPENSE_REPORT,
+            self::SALARY_REPORT,
             self::PURCHASE_REPORT,
             self::RAW_PURCHASE_REPORT,
+            self::SUPPLIER_PURCHASE_REPORT,
+            self::SUPPLIER_RAW_PURCHASE_REPORT,
         ];
     }
 
