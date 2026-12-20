@@ -48,10 +48,40 @@ class SalaryPeriod
         return (int) Carbon::parse($start)->startOfDay()->diffInDays(Carbon::parse($end)->startOfDay(), true) + 1;
     }
 
+    public function monthDayCount(int $year, int $month): int
+    {
+        return Carbon::parse(sprintf('%04d-%02d-01', $year, $month))->daysInMonth;
+    }
+
+    /**
+     * @return array{period_start: string, period_end: string, label: string, period_days: int}
+     */
+    public function customRange(int $year, int $month, string $start, string $end): array
+    {
+        $monthStart = Carbon::parse(sprintf('%04d-%02d-01', $year, $month))->startOfDay();
+        $monthEnd = $monthStart->copy()->endOfMonth()->startOfDay();
+        $from = Carbon::parse($start)->startOfDay();
+        $to = Carbon::parse($end)->startOfDay();
+
+        if ($to->lt($from)) {
+            throw ValidationException::withMessages([
+                'period_end' => 'The period end must be on or after the period start.',
+            ]);
+        }
+
+        if ($from->lt($monthStart) || $to->gt($monthEnd)) {
+            throw ValidationException::withMessages([
+                'period_start' => 'The custom range must stay inside the selected month.',
+            ]);
+        }
+
+        return $this->range($from, $to);
+    }
+
     /**
      * @return array{period_days: int, period_payable_days: int, period_deducted_days: int, payable_amount: string}
      */
-    public function payable(string $start, string $end, int $deductedDays, string $amount): array
+    public function payable(string $start, string $end, int $deductedDays, string $amount, ?int $monthDays = null): array
     {
         $periodDays = $this->dayCount($start, $end);
 
@@ -62,13 +92,23 @@ class SalaryPeriod
         }
 
         $payableDays = $periodDays - $deductedDays;
+        $payableAmount = $monthDays === null
+            ? bcmul($amount, (string) $payableDays, 4)
+            : $this->prorate($amount, $payableDays, $monthDays);
 
         return [
             'period_days' => $periodDays,
             'period_payable_days' => $payableDays,
             'period_deducted_days' => $deductedDays,
-            'payable_amount' => bcmul($amount, (string) $payableDays, 4),
+            'payable_amount' => $payableAmount,
         ];
+    }
+
+    private function prorate(string $amount, int $payableDays, int $monthDays): string
+    {
+        $exact = bcdiv(bcmul($amount, (string) $payableDays, 8), (string) $monthDays, 6);
+
+        return bcadd($exact, '0.00005', 4);
     }
 
     /**

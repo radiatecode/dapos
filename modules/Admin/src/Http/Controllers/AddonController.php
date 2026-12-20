@@ -25,6 +25,7 @@ class AddonController extends Controller
         ]);
     }
 
+    // TODO: addon code must be same as limit feature code/name
     public function store(StoreAddonRequest $request, CreateAddon $createAddon): RedirectResponse|JsonResponse
     {
         $createAddon->handle($request->toDTO());

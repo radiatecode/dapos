@@ -62,7 +62,7 @@ class StoreUserRequest extends FormRequest
             function (Validator $validator): void {
                 $featureService = app(FeatureService::class);
 
-                if ($featureService->canConsume('users')) {
+                if (! $featureService->canConsume('users')) {
                     throw new \Exception('You have reached the maximum number of users for your subscription.');
                 }
 

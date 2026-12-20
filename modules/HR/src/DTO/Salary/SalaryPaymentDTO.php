@@ -16,5 +16,8 @@ class SalaryPaymentDTO extends Data
         public ?string $amount,
         public ?string $note,
         public int $deductedDays = 0,
+        public ?string $payBy = null,
+        public ?string $periodStart = null,
+        public ?string $periodEnd = null,
     ) {}
 }

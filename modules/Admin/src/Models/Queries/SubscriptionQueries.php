@@ -35,6 +35,7 @@ class SubscriptionQueries extends BaseQueries
     public function currentForTenant(int $tenantId): ?Subscription
     {
         return $this->eloquentBuilder()
+            ->with('addOnItems')
             ->where('tenant_id', $tenantId)
             ->whereIn('status', [
                 SubscriptionStatus::Trialing->value,

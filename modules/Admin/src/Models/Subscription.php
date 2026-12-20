@@ -3,6 +3,7 @@
 namespace DA\Admin\Models;
 
 use DA\Admin\Database\Factories\SubscriptionFactory;
+use DA\Admin\Enums\SubscriptionItemType;
 use DA\Admin\Enums\SubscriptionStatus;
 use DA\Admin\Models\Queries\SubscriptionQueries;
 use DA\Admin\Services\FeatureService;
@@ -13,6 +14,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 #[Fillable([
     'tenant_id',
@@ -97,6 +99,20 @@ class Subscription extends Model
     public function items(): HasMany
     {
         return $this->hasMany(SubscriptionItem::class);
+    }
+
+    public function addOnItems(): HasMany
+    {
+        return $this->items()->where('item_type', SubscriptionItemType::Addon->value)
+            ->join('addons', 'addons.id', '=', 'subscription_items.reference_id');
+    }
+
+    public function usersAddon(): HasOne
+    {
+        return $this->hasOne(SubscriptionItem::class)
+            ->join('addons', 'addons.id', '=', 'subscription_items.reference_id')
+            ->where('item_type', SubscriptionItemType::Addon->value)
+            ->where('addons.code', 'users');
     }
 
     /**

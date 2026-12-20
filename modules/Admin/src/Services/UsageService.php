@@ -12,9 +12,7 @@ class UsageService
 {
     public function current(Subscription $subscription, string $feature): int
     {
-        $row = $this->find($subscription, $feature);
-
-        return $row instanceof TenantUsage ? $row->usage : 0;
+        return TenantUsage::queries()->totalUsageForTenant($subscription->tenant_id, $feature);
     }
 
     public function increment(Subscription $subscription, string $feature, int $amount = 1): TenantUsage

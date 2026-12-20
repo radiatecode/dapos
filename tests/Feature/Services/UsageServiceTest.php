@@ -6,7 +6,7 @@ use DA\Admin\Models\Tenant;
 use DA\Admin\Models\TenantUsage;
 use DA\Admin\Services\UsageService;
 
-it('increments usage for the current subscription period', function () {
+it('increments usage for the tenant and feature', function () {
     $feature = Features::PRODUCTS->value;
     $subscription = Subscription::factory()->create();
 
@@ -14,11 +14,15 @@ it('increments usage for the current subscription period', function () {
 
     expect($row->usage)->toBe(2)
         ->and($row->tenant_id)->toBe($subscription->tenant_id)
-        ->and($row->feature)->toBe($feature)
-        ->and($row->period_start->equalTo($subscription->current_period_start))->toBeTrue()
-        ->and($row->period_end->equalTo($subscription->current_period_end))->toBeTrue();
+        ->and($row->feature)->toBe($feature);
 
     expect(app(UsageService::class)->current($subscription, $feature))->toBe(2);
+
+    $this->assertDatabaseHas('tenant_usages', [
+        'tenant_id' => $subscription->tenant_id,
+        'feature' => $feature,
+        'usage' => 2,
+    ]);
 });
 
 it('does not decrement usage below zero', function () {
@@ -32,7 +36,7 @@ it('does not decrement usage below zero', function () {
         ->and(app(UsageService::class)->current($subscription, $feature))->toBe(0);
 });
 
-it('isolates usage to the subscription period', function () {
+it('keeps usage when the subscription period changes', function () {
     $feature = Features::PRODUCTS->value;
     $subscription = Subscription::factory()->create();
 
@@ -46,12 +50,12 @@ it('isolates usage to the subscription period', function () {
 
     $subscription = $subscription->fresh();
 
-    expect(app(UsageService::class)->current($subscription, $feature))->toBe(0);
+    expect(app(UsageService::class)->current($subscription, $feature))->toBe(3);
 
     app(UsageService::class)->increment($subscription, $feature);
 
-    expect(TenantUsage::query()->count())->toBe(2)
-        ->and(app(UsageService::class)->current($subscription, $feature))->toBe(1);
+    expect(TenantUsage::query()->count())->toBe(1)
+        ->and(app(UsageService::class)->current($subscription, $feature))->toBe(4);
 });
 
 it('scopes usage rows to the owning tenant and feature', function () {

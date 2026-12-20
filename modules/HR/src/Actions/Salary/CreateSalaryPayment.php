@@ -42,9 +42,16 @@ class CreateSalaryPayment
 
         $this->assertPeriodInput($profile->cycle, $dto);
 
-        $period = $this->periods->preview($profile->cycle, $dto->date, $dto->year, $dto->month, $dto->week);
+        $period = $this->periodFor($profile->cycle, $dto);
         $amount = $this->amountFor($profile, $dto->amount);
-        $payable = $this->periods->payable($period['period_start'], $period['period_end'], $dto->deductedDays, $amount);
+        $deductedDays = $profile->cycle === SalaryCycle::Daily ? 0 : $dto->deductedDays;
+        $payable = $this->periods->payable(
+            $period['period_start'],
+            $period['period_end'],
+            $deductedDays,
+            $amount,
+            $this->monthDaysFor($profile, $dto),
+        );
 
         User::query()->whereKey($user->id)->lockForUpdate()->first();
 
@@ -63,7 +70,7 @@ class CreateSalaryPayment
         $payment->period_end = $period['period_end'];
         $payment->period_year = $profile->cycle === SalaryCycle::Daily ? null : $dto->year;
         $payment->period_month = $profile->cycle === SalaryCycle::Daily ? null : $dto->month;
-        $payment->period_week = $profile->cycle === SalaryCycle::Weekly ? $dto->week : null;
+        $payment->period_week = $profile->cycle === SalaryCycle::Weekly || $dto->payBy === 'week' ? $dto->week : null;
         $payment->period_payable_days = $payable['period_payable_days'];
         $payment->period_deducted_days = $payable['period_deducted_days'];
         $payment->amount = $amount;
@@ -102,11 +109,42 @@ class CreateSalaryPayment
             ]);
         }
 
-        if ($cycle === SalaryCycle::Weekly && $dto->week === null) {
+        if (($cycle === SalaryCycle::Weekly || $dto->payBy === 'week') && $dto->week === null) {
             throw ValidationException::withMessages([
                 'week' => 'The week field is required.',
             ]);
         }
+
+        if ($dto->payBy === 'range' && ($dto->periodStart === null || $dto->periodEnd === null)) {
+            throw ValidationException::withMessages([
+                'period_start' => 'The period start field is required.',
+            ]);
+        }
+    }
+
+    /**
+     * @return array{period_start: string, period_end: string, label: string, period_days: int}
+     */
+    private function periodFor(SalaryCycle $cycle, SalaryPaymentDTO $dto): array
+    {
+        if ($cycle === SalaryCycle::Monthly && $dto->payBy === 'week') {
+            return $this->periods->preview(SalaryCycle::Weekly, null, $dto->year, $dto->month, $dto->week);
+        }
+
+        if ($cycle === SalaryCycle::Monthly && $dto->payBy === 'range') {
+            return $this->periods->customRange((int) $dto->year, (int) $dto->month, (string) $dto->periodStart, (string) $dto->periodEnd);
+        }
+
+        return $this->periods->preview($cycle, $dto->date, $dto->year, $dto->month, $dto->week);
+    }
+
+    private function monthDaysFor(StaffSalary $profile, SalaryPaymentDTO $dto): ?int
+    {
+        if ($profile->cycle !== SalaryCycle::Monthly || $profile->amount_mode !== SalaryAmountMode::Fixed) {
+            return null;
+        }
+
+        return $this->periods->monthDayCount((int) $dto->year, (int) $dto->month);
     }
 
     private function amountFor(StaffSalary $profile, ?string $amount): string

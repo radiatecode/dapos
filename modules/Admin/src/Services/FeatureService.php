@@ -83,13 +83,21 @@ class FeatureService
     {
         $limitFeature = array_values(array_filter($subscription->limit_features, function ($item) use ($feature) {
             return $item['feature'] === $feature;
-        }));
+        }))[0];
 
         if ($limitFeature && $limitFeature['is_unlimited']) {
             return true;
         }
 
-        $limit = max(0, (int) $limitFeature['value']);
+        $addonLimit = 0;
+
+        if ($subscription->addOnItems->isNotEmpty()) {
+            $featureAddon = $subscription->addOnItems->firstWhere('code', $feature);
+
+            $addonLimit = (int) $featureAddon->quantity;
+        }
+
+        $limit = max(0, (int) $limitFeature['value'] + $addonLimit);
 
         return ($this->usageOf(auth()->user()->tenant_id, $feature) + $amount) <= $limit;
     }

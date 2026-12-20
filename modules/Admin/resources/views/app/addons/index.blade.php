@@ -39,7 +39,8 @@
     <button type="button" id="open-addon-modal" class="d-none" data-bs-toggle="modal"
         data-bs-target="#addon-form-modal"></button>
 
-    <div class="modal fade" id="addon-form-modal" tabindex="-1" aria-labelledby="addon-form-modal-title" aria-hidden="true">
+    <div class="modal fade" id="addon-form-modal" tabindex="-1" aria-labelledby="addon-form-modal-title"
+        aria-hidden="true">
         <div class="modal-dialog">
             <div class="modal-content">
                 <form method="POST" id="addon-form" action="{{ route('admin.addons.store') }}" novalidate
@@ -58,8 +59,8 @@
                             required />
                         <x-admin::form.textarea name="description" id="addon_description" label="Description"
                             label-icon="fas fa-align-left" rows="3" />
-                        <x-admin::form.select2 name="billing_interval" id="addon_billing_interval"
-                            label="Billing interval" label-icon="fas fa-calendar-alt"
+                        <x-admin::form.select2 name="billing_interval" id="addon_billing_interval" label="Billing interval"
+                            label-icon="fas fa-calendar-alt"
                             selected="{{ \DA\Admin\Enums\BillingInterval::Monthly->value }}" required>
                             @foreach ($billingIntervals as $interval)
                                 <option value="{{ $interval->value }}">{{ $interval->label() }}</option>
@@ -91,7 +92,9 @@
 
 @push('js')
     {{ $dataTable->scripts() }}
-    <script src="{{ asset('vendor/admin/js/submit.on.validated.js') }}?v={{ filemtime(public_path('vendor/admin/js/submit.on.validated.js')) }}"></script>
+    <script
+        src="{{ asset('vendor/admin/js/submit.on.validated.js') }}?v={{ filemtime(public_path('vendor/admin/js/submit.on.validated.js')) }}">
+    </script>
     <script>
         $(function() {
             const $form = $('#addon-form');
@@ -139,7 +142,8 @@
                 loader: 'btn-loader',
                 errorType: 'inline',
                 redirectTo: function() {
-                    bootstrap.Modal.getOrCreateInstance(document.getElementById('addon-form-modal')).hide();
+                    bootstrap.Modal.getOrCreateInstance(document.getElementById('addon-form-modal'))
+                        .hide();
                     if (window.LaravelDataTables && LaravelDataTables['addons-table']) {
                         LaravelDataTables['addons-table'].ajax.reload(null, false);
                     } else {

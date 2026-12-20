@@ -91,7 +91,7 @@ describe('salary payments', function () {
             ->assertJsonPath('data.period_label', '1 Mar 2026 – 31 Mar 2026')
             ->assertJsonPath('data.period_deducted_days', 0)
             ->assertJsonPath('data.period_payable_days', 31)
-            ->assertJsonPath('data.payable_amount', '465000.0000')
+            ->assertJsonPath('data.payable_amount', '15000.0000')
             ->assertJsonPath('data.paid_on', '2026-03-31');
 
         expect(SalaryPayment::query()->where('user_id', $staff->id)->value('amount'))->toBe('15000.0000');
@@ -376,11 +376,11 @@ describe('salary payments', function () {
             ->assertJsonPath('data.period_start', '2026-03-01')
             ->assertJsonPath('data.period_end', '2026-03-31')
             ->assertJsonPath('data.period_payable_days', 31)
-            ->assertJsonPath('data.payable_amount', '542500.0000')
+            ->assertJsonPath('data.payable_amount', '17500.0000')
             ->assertJsonPath('data.user_id', $staff->id);
     });
 
-    it('multiplies the payable days by the amount and rejects a deduction longer than the period', function () {
+    it('uses the daily rate for a fixed monthly salary and rejects a deduction longer than the period', function () {
         $tenant = Tenant::factory()->create();
         actingAsTenantUser($tenant, [Permission::SalariesCreate]);
         $staff = User::factory()->forTenant($tenant)->create();
@@ -397,6 +397,56 @@ describe('salary payments', function () {
             ->assertJsonPath('data.amount', '15000.0000')
             ->assertJsonPath('data.period_deducted_days', 2)
             ->assertJsonPath('data.period_payable_days', 29)
-            ->assertJsonPath('data.payable_amount', '435000.0000');
+            ->assertJsonPath('data.payable_amount', '14032.2581');
+    });
+
+    it('pays one week or a custom range of a monthly salary without paying the whole month', function () {
+        $tenant = Tenant::factory()->create();
+        actingAsTenantUser($tenant, [Permission::SalariesCreate]);
+        $staff = User::factory()->forTenant($tenant)->create();
+        giveSalary($staff, ['amount' => '30000.0000']);
+
+        $this->postJson('/api/v1/salary-payments', paymentPayload($staff, [
+            'month' => 12,
+            'pay_by' => 'week',
+            'week' => 2,
+            'paid_on' => '2026-12-14',
+        ]))->assertCreated()
+            ->assertJsonPath('data.cycle', 'monthly')
+            ->assertJsonPath('data.period_start', '2026-12-08')
+            ->assertJsonPath('data.period_end', '2026-12-14')
+            ->assertJsonPath('data.period_week', 2)
+            ->assertJsonPath('data.period_payable_days', 7)
+            ->assertJsonPath('data.amount', '30000.0000')
+            ->assertJsonPath('data.payable_amount', '6774.1935');
+
+        $this->postJson('/api/v1/salary-payments', paymentPayload($staff, [
+            'month' => 12,
+            'pay_by' => 'range',
+            'period_start' => '2026-12-20',
+            'period_end' => '2026-12-22',
+            'paid_on' => '2026-12-22',
+        ]))->assertCreated()
+            ->assertJsonPath('data.period_start', '2026-12-20')
+            ->assertJsonPath('data.period_end', '2026-12-22')
+            ->assertJsonPath('data.period_payable_days', 3)
+            ->assertJsonPath('data.payable_amount', '2903.2258');
+
+        $this->postJson('/api/v1/salary-payments', paymentPayload($staff, [
+            'month' => 12,
+            'pay_by' => 'range',
+            'period_start' => '2026-11-30',
+            'period_end' => '2026-12-02',
+            'paid_on' => '2026-12-02',
+        ]))->assertUnprocessable()
+            ->assertJsonPath('errors.period_start.0', 'The custom range must stay inside the selected month.');
+
+        $this->postJson('/api/v1/salary-payments', paymentPayload($staff, [
+            'month' => 12,
+            'pay_by' => 'week',
+            'week' => 2,
+            'paid_on' => '2026-12-14',
+        ]))->assertUnprocessable()
+            ->assertJsonPath('errors.period.0', 'This period is already paid.');
     });
 });
